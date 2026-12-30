@@ -1,5 +1,5 @@
-"""Copies the engine of BriCode to lib/bricode. That repository is private, so neither the
-CI nor another PC could download it as a dependency. Do not change the copy, change the original.
+"""Copies the engine of BriCode to lib/bricode (docs/decisions.md E39). Do not change the copy,
+change the original.
 
 Usage:  python scripts/update_engine.py ../../bricode
 """

@@ -210,7 +210,7 @@ Goal: install changes without a USB cable and see errors without a serial connec
 | Push update from development | `ArduinoOTA`; in PlatformIO `upload_protocol = espota`, `upload_port = <device name>.local`. `pio run -t upload` and `-t uploadfs` then go over Wi-Fi. |
 | Update by browser | Page `/update`: upload the firmware `.bin` and the LittleFS image. Also for the web interface alone. |
 | Rollback | New firmware confirms itself only once it has run in the Wi-Fi for 10 s (`esp_ota_mark_app_valid_cancel_rollback`). If it crashes before that or is not in the network after 2 min, the bootloader starts the old one (E20). |
-| Pull update (later) | The device loads a CI build from a fixed URL (for example a GitHub release). With a private repository a token is needed for that – see [decisions.md](decisions.md) O4. |
+| Pull update (later) | The device loads a CI build from a fixed URL (for example a GitHub release). See [decisions.md](decisions.md) O4. |
 | Log stream | One logger with levels, output on serial and into a ring buffer. Every viewer reads from the ring buffer with a position of its own: WebSocket (`/ws/log`, shown on `/diag`) and Telnet (port 23) for `pio device monitor --port socket://<device>:23`. |
 | Crash diagnostics | The reset reason is on `/diag`. Later: last part of the log before the crash, core dump in a flash partition. |
 | Diagnostics page | Firmware version, Git commit, uptime, free heap, Wi-Fi RSSI, connected BLE devices. |
