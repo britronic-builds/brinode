@@ -16,8 +16,7 @@ namespace {
 constexpr uint32_t kRefreshMs = 100;
 constexpr int kRowHeight = kMinTouchSize;
 constexpr int kRowStep = kRowHeight + 6;
-constexpr int kHintHeight = 58;  // three lines above the devices
-constexpr int kListTop = 84;     // of the devices found, below the hint
+constexpr int kListTop = 84;  // of the devices found, below the hint
 constexpr uint32_t kLitColor = 0xFFC400;
 constexpr uint32_t kDarkRed = 0x9E4B4B;
 
@@ -121,15 +120,9 @@ void Ui::fillDeviceList() {
     lv_obj_center(label);
     return;
   }
-  int firstTop = kMargin;
-  if (rows_.pairMissing()) {
-    lv_obj_t* hint = addLabel(deviceList_, text(Text::HintPairFoundEachOther), &lpu_font_14);
-    lv_obj_set_pos(hint, kMargin, 0);
-    firstTop = kHintHeight;
-  }
   for (size_t i = 0; i < rows_.count(); ++i) {
     const DeviceRow& row = rows_.at(i);
-    const int16_t top = static_cast<int16_t>(firstTop + static_cast<int>(i) * kRowStep);
+    const int16_t top = static_cast<int16_t>(kMargin + static_cast<int>(i) * kRowStep);
     lv_obj_t* open =
         addButton(deviceList_, deviceRowButton(0, top), row.connected ? kBlue : kMutedColor);
     char state[40];
