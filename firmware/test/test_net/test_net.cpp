@@ -10,6 +10,7 @@
 #include "core/log.h"
 #include "net/device_info.h"
 #include "net/image_type.h"
+#include "net/improv.h"
 #include "net/log_cursor.h"
 #include "net/message_assembler.h"
 #include "net/same_origin.h"
@@ -665,9 +666,179 @@ void test_web_file_list() {
   TEST_ASSERT_NULL(files.find(""));
 }
 
+// ---- Wi-Fi over USB (Improv)
+
+class FakeNetwork : public NetworkControl {
+ public:
+  NetworkStatus status() const override { return state; }
+  void startScan() override { state.scanning = true; }
+  const WifiNetworkList& networks() const override { return list; }
+  void join(const char* ssid, const char* password) override {
+    joined = std::string(ssid) + "/" + password;
+    state.join = JoinResult::Pending;
+  }
+  bool setDeviceName(const char*) override { return false; }
+
+  NetworkStatus state;
+  WifiNetworkList list;
+  std::string joined;
+};
+
+std::string improvOut;
+void writeImprov(const uint8_t* data, size_t size) {
+  improvOut.append(reinterpret_cast<const char*>(data), size);
+}
+
+std::string improvPacket(uint8_t type, const std::string& data) {
+  std::string packet = "IMPROV\x01";
+  packet += static_cast<char>(type);
+  packet += static_cast<char>(data.size());
+  packet += data;
+  uint8_t sum = 0;
+  for (char c : packet) sum = static_cast<uint8_t>(sum + static_cast<uint8_t>(c));
+  return packet + static_cast<char>(sum);
+}
+
+std::string improvText(const std::string& text) { return static_cast<char>(text.size()) + text; }
+
+std::string improvCommand(uint8_t command, const std::string& data = "") {
+  return improvPacket(3, static_cast<char>(command) + improvText(data));
+}
+
+// Expected output: packets on lines of their own.
+std::string improvLine(uint8_t type, const std::string& data) {
+  return "\n" + improvPacket(type, data) + "\n";
+}
+
+std::string improvResult(uint8_t command, const std::string& texts) {
+  return improvLine(4, static_cast<char>(command) + improvText(texts));
+}
+
+struct ImprovFixture {
+  ImprovFixture() { improvOut.clear(); }
+  // Returns the bytes that are left for the text commands.
+  std::string send(const std::string& bytes) {
+    improvOut.clear();
+    std::string rest;
+    for (char c : bytes) {
+      if (!improv.receive(static_cast<uint8_t>(c))) rest += c;
+    }
+    return rest;
+  }
+  FakeNetwork network;
+  ImprovSerial improv{network, "1.2.3", "esp32", writeImprov};
+};
+
+void assertImprovOut(const std::string& expected) {
+  TEST_ASSERT_EQUAL(expected.size(), improvOut.size());
+  TEST_ASSERT_EQUAL_MEMORY(expected.data(), improvOut.data(), expected.size());
+}
+
+void test_improv_state_and_info() {
+  ImprovFixture f;
+  strcpy(f.network.state.name, "brinode-1a2b");
+  f.network.state.mode = WifiMode::AccessPoint;
+  f.send(improvCommand(2));
+  assertImprovOut(improvLine(1, "\x02"));
+
+  f.send(improvCommand(3));
+  assertImprovOut(improvResult(3, improvText("BriNode") + improvText("1.2.3") +
+                                      improvText("esp32") + improvText("brinode-1a2b")));
+
+  f.network.state.mode = WifiMode::Online;
+  strcpy(f.network.state.ip, "10.0.0.7");
+  f.send(improvCommand(2));
+  assertImprovOut(improvLine(1, "\x04") + improvResult(2, improvText("http://10.0.0.7/")));
+}
+
+void test_improv_leaves_text_commands_alone() {
+  ImprovFixture f;
+  TEST_ASSERT_EQUAL_STRING("info\n", f.send("info\n").c_str());
+  TEST_ASSERT_EQUAL_STRING("\ninfo\n", f.send(improvCommand(2) + "\ninfo\n").c_str());
+  // A packet that breaks off and starts again
+  f.send("IMPIMPROV" + improvCommand(2));
+  assertImprovOut(improvLine(1, "\x02"));
+}
+
+void test_improv_joins() {
+  ImprovFixture f;
+  f.network.state.mode = WifiMode::AccessPoint;
+  // A password may contain anything, also a line break.
+  TEST_ASSERT_EQUAL(0,
+                    f.send(improvCommand(1, improvText("home") + improvText("se\ncret 1"))).size());
+  TEST_ASSERT_EQUAL_STRING("home/se\ncret 1", f.network.joined.c_str());
+  assertImprovOut(improvLine(1, "\x03"));
+
+  improvOut.clear();
+  f.improv.update();
+  TEST_ASSERT_EQUAL(0, improvOut.size());
+  f.network.state.join = JoinResult::Joined;
+  f.network.state.mode = WifiMode::Online;
+  strcpy(f.network.state.ip, "10.0.0.7");
+  f.improv.update();
+  assertImprovOut(improvLine(1, "\x04") + improvResult(1, improvText("http://10.0.0.7/")));
+  improvOut.clear();
+  f.improv.update();
+  TEST_ASSERT_EQUAL(0, improvOut.size());
+}
+
+void test_improv_cannot_join() {
+  ImprovFixture f;
+  f.network.state.mode = WifiMode::AccessPoint;
+  f.send(improvCommand(1, improvText(std::string(32, 'n')) + improvText(std::string(63, 'p'))));
+  TEST_ASSERT_EQUAL(32 + 1 + 63, f.network.joined.size());
+  improvOut.clear();
+  f.network.state.join = JoinResult::WrongPassword;
+  f.improv.update();
+  assertImprovOut(improvLine(2, "\x03") + improvLine(1, "\x02"));
+}
+
+void test_improv_scan() {
+  ImprovFixture f;
+  f.network.list.add("home", -50, true);
+  f.network.list.add("cafe", -70, false);
+  f.send(improvCommand(4));
+  f.improv.update();
+  TEST_ASSERT_EQUAL(0, improvOut.size());
+  f.network.state.scanning = false;
+  for (int i = 0; i < 5; ++i) f.improv.update();
+  assertImprovOut(improvResult(4, improvText("home") + improvText("-50") + improvText("YES")) +
+                  improvResult(4, improvText("cafe") + improvText("-70") + improvText("NO")) +
+                  improvResult(4, ""));
+}
+
+void test_improv_rejects_bad_packets() {
+  ImprovFixture f;
+  const std::string invalid = improvLine(2, "\x01");
+  std::string broken = improvCommand(2);
+  broken.back() = static_cast<char>(broken.back() + 1);
+  f.send(broken);
+  assertImprovOut(invalid);
+  for (const std::string& data :
+       {std::string(), improvText(""), improvText("") + improvText("x"), improvText("home"),
+        std::string("\x20home"), improvText("home") + "\x09short",
+        improvText("home") + improvText(std::string(64, 'p'))}) {
+    f.send(improvCommand(1, data));
+    TEST_ASSERT_EQUAL_STRING("", f.network.joined.c_str());
+    assertImprovOut(invalid);
+  }
+  f.send("IMPROV\x01\x03\xff");  // longer than any command
+  assertImprovOut(invalid);
+  f.send(improvCommand(7));
+  assertImprovOut(improvLine(2, "\x02"));
+  f.send(improvCommand(2));
+  assertImprovOut(improvLine(1, "\x02"));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_web_file_list);
+  RUN_TEST(test_improv_state_and_info);
+  RUN_TEST(test_improv_leaves_text_commands_alone);
+  RUN_TEST(test_improv_joins);
+  RUN_TEST(test_improv_cannot_join);
+  RUN_TEST(test_improv_scan);
+  RUN_TEST(test_improv_rejects_bad_packets);
   RUN_TEST(test_web_file_turn);
   RUN_TEST(test_web_file_type);
   RUN_TEST(test_device_names);

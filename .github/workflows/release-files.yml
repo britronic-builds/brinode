@@ -38,7 +38,7 @@ jobs:
       - name: Collect the files
         run: |
           mkdir "$RUNNER_TEMP/files"
-          # Usage: collect <environment> <name> <chip> <offset of the bootloader>
+          # Usage: collect <environment> <chip> <offset of the bootloader>
           collect() {
             for part in bootloader partitions firmware littlefs; do
               cp ".pio/build/$1/$part.bin" "$RUNNER_TEMP/files/$part-$1.bin"
@@ -46,12 +46,13 @@ jobs:
             # Selects the first app slot, also if an update had switched to the second one.
             cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
               "$RUNNER_TEMP/files/boot_app0-$1.bin"
-            # Offsets as in partitions.csv. Without the improv_wait_time of 0 the installer
-            # would try to set up the Wi-Fi over USB, which the firmware does not offer.
-            jq -n --arg board "$1" --arg name "BriNode ($2)" --arg version "${TAG#v}" \
-              --arg chip "$3" --argjson bootloader "$(($4))" '{
-                name: $name, version: $version,
-                new_install_prompt_erase: true, new_install_improv_wait_time: 0,
+            # Offsets as in partitions.csv. The name is the one the firmware reports over USB
+            # (lib/net/src/net/improv.cpp), which makes the installer offer an update. The
+            # wait time in seconds leaves room for the first start.
+            jq -n --arg board "$1" --arg version "${TAG#v}" \
+              --arg chip "$2" --argjson bootloader "$(($3))" '{
+                name: "BriNode", version: $version,
+                new_install_prompt_erase: true, new_install_improv_wait_time: 30,
                 builds: [{chipFamily: $chip, parts: [
                   {path: "bootloader-\($board).bin", offset: $bootloader},
                   {path: "partitions-\($board).bin", offset: 32768},
@@ -60,8 +61,8 @@ jobs:
                   {path: "littlefs-\($board).bin", offset: 12648448}
                 ]}]}' > "$RUNNER_TEMP/files/manifest-$1.json"
           }
-          collect core2 Core2 ESP32 0x1000
-          collect cores3 CoreS3 ESP32-S3 0x0
+          collect core2 ESP32 0x1000
+          collect cores3 ESP32-S3 0x0
           cd "$RUNNER_TEMP/files" && sha256sum -- * | tee SHA256SUMS
       # Without --clobber: files of a release never change once they are published.
       - run: gh release upload "$TAG" "$RUNNER_TEMP"/files/* --repo "$GITHUB_REPOSITORY"
