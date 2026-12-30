@@ -39,7 +39,7 @@ are listed here.
 | WP-23 | A | Deliver the editor: web package from BriCode into the file system, icon set for trains, own pages in the parent area | KB-06, WP-22 | partly, in WP-24 and WP-28 |
 | WP-24 | A | Trying out from the tablet (level 0): runtime API without programs, web page on the device (E35) | WP-13, KB-04 | done |
 | WP-25 | A | Run the picture chain (level 1): embed the engine, store programs (E38) | WP-24, KB-02 | done |
-| WP-30 | A | When-then (level 2): buttons of the remote control as triggers (E64) | WP-25, KB-07 | done, hardware check open |
+| WP-30 | A | When-then (level 2): buttons of the remote control as triggers (E64) | WP-25, KB-07 | done |
 | WP-33 | A | Start and stop programs on the touch display | WP-25 | done |
 | WP-26 | A | Built-in LEDs of the M5Stack: colours, blinking, pulsing, running light, rainbow | WP-25 | done |
 | WP-27 | A | Train sounds: starting, motor, braking, horn, bell | WP-25, WP-29 | done |

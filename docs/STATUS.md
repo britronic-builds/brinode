@@ -14,7 +14,7 @@ commit.
 | Touch (WP-14) | done, confirmed on hardware | – |
 | Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off |
 | Picture chain, level 1, programs on the display (WP-25, WP-33) | done, confirmed on hardware | – |
-| When-then, level 2, with the buttons of the remote control (WP-30) | done, host tests only | Build for the boards; `hwcheck-play` with a connected remote control (step `remote-button`); by hand: a program with two rows on a real tablet |
+| When-then, level 2, with the buttons of the remote control (WP-30) | done, confirmed on hardware | – |
 | Train sounds (WP-27), pictures to tap (WP-29), built-in LEDs (WP-26) | done, confirmed on hardware | Power consumption of the LEDs |
 | Setting up from the tablet, child lock (WP-28) | done, used on hardware | No automatic check of the page on a real tablet |
 | Page on the home screen (E47) | done | By hand on Android and iPad: is the address bar gone, are picture and name right? |
@@ -35,6 +35,7 @@ Each prints one line `… PASS` or `… FAIL`.
 
 | Run | Date | Result |
 |---|---|---|
+| 3 | 2026-12-30 | `hwcheck-play` 11 of 11 PASS with a connected remote control, also the step `remote-button`: the button A+ started the program. |
 | 2 | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files` PASS, `hwcheck-sound-auto` 4 PASS, `hwcheck-play` 10 of 10 PASS (stop after 390 to 570 ms, lowest free memory 49 kB), `hwcheck-leds` 3 of 3 PASS, `hwcheck-power` 8 of 8 PASS with two steps that say nothing (see below). Free IRAM 2116 bytes. |
 | 1 | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files`, `hwcheck-sound-auto` and `hwcheck-leds-auto` PASS, without a connected train. Loading the page with 6 connections: 1.2 s, at least 33.5 kB free. |
 
@@ -89,6 +90,8 @@ Things that sessions noticed outside their task and that are still open.
   commands for different ports without waiting for the other's answer.
 - A program with a row that begins with a button never ends by itself. As long as the
   train is connected it counts as use (E57), so the device does not switch itself off.
+- Storing a program stopped the app loop for 105 to 244 ms, and 3 ticks were lost once
+  (run 3). With a driving train that can shift the timing of a program a little.
 - After a restart the device knows motor and light of a train only once it is connected.
   Until then the manifest shows only its colour, as not reachable.
 - If the tablet sets the colour of the train, it no longer matches the remote control
