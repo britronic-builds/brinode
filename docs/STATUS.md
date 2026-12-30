@@ -37,8 +37,9 @@ Each prints one line `… PASS` or `… FAIL`.
 | 1 | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files`, `hwcheck-sound-auto` and `hwcheck-leds-auto` PASS, without a connected train. Loading the page with 6 connections: 1.2 s, at least 33.5 kB free. |
 
 After run 1 followed a finer log of the loop stages and the rename to BriNode with BriSignal
-and BriCode. That state passed a driving test with the horn by hand. This repository itself
-has **not** been built for a board or run on a device yet.
+and BriCode. That state passed a driving test with the horn by hand. This repository
+builds for Core2, CoreS3 and Core Basic (2116 bytes of IRAM free on the Core2), but has **not**
+run on a device yet.
 
 Saving power, from run 2: the cable was plugged in again during `current-ports`, so
 that step and `wake-touch` are not valid. Valid are the battery currents with a bright,
