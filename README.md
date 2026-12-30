@@ -11,7 +11,9 @@ project.
 > LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse
 > this project.
 
-**Status:** see [docs/STATUS.md](docs/STATUS.md). Building and flashing:
+**Status:** early, but in use: driving by touch, tablet and remote control, sounds, light
+and picture programs work on a Core2 with a real train. The CoreS3 is only compiled, not
+tested. Details: [docs/STATUS.md](docs/STATUS.md). Building and flashing:
 [firmware/README.md](firmware/README.md).
 
 ## What the system is meant to do
@@ -29,8 +31,8 @@ project.
 | Repository | Content |
 |---|---|
 | `britronic-builds/brinode` (this one) | Overall documentation, firmware, icon set and own pages of the web interface |
-| `britronic-builds/brisignal` | BriSignal: stand-alone Arduino library for the LEGO Wireless Protocol 3 |
-| `britronic-builds/bricode` | BriCode: programming for children for any device: contracts, interpreter, editor, simulator |
+| [britronic-builds/brisignal](https://github.com/britronic-builds/brisignal) | BriSignal: stand-alone Arduino library for the LEGO Wireless Protocol 3 |
+| [britronic-builds/bricode](https://github.com/britronic-builds/bricode) | BriCode: programming for children for any device: contracts, interpreter, editor, simulator |
 
 Why they are split this way: [docs/architecture.md](docs/architecture.md#repositories).
 

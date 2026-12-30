@@ -14,7 +14,9 @@ BriTronic.
 Die englische Fassung ist die Hauptfassung. Die übrige Dokumentation gibt es nur auf
 Englisch.
 
-**Stand:** siehe [docs/STATUS.md](docs/STATUS.md). Bauen und Aufspielen:
+**Stand:** früh, aber in Benutzung: Fahren per Touch, Tablet und Fernbedienung, Geräusche,
+Licht und Bildprogramme funktionieren auf einem Core2 mit einem echten Zug. Für den CoreS3
+wird nur kompiliert, getestet ist er nicht. Einzelheiten: [docs/STATUS.md](docs/STATUS.md). Bauen und Aufspielen:
 [firmware/README.md](firmware/README.md).
 
 ## Was das System können soll
@@ -32,8 +34,8 @@ Englisch.
 | Repository | Inhalt |
 |---|---|
 | `britronic-builds/brinode` (dieses) | Gesamtdokumentation, Firmware, Bildersatz und eigene Seiten der Weboberfläche |
-| `britronic-builds/brisignal` | BriSignal: eigenständige Arduino-Bibliothek für das LEGO Wireless Protocol 3 |
-| `britronic-builds/bricode` | BriCode: Programmieren für Kinder für beliebige Geräte: Verträge, Interpreter, Editor, Simulator |
+| [britronic-builds/brisignal](https://github.com/britronic-builds/brisignal) | BriSignal: eigenständige Arduino-Bibliothek für das LEGO Wireless Protocol 3 |
+| [britronic-builds/bricode](https://github.com/britronic-builds/bricode) | BriCode: Programmieren für Kinder für beliebige Geräte: Verträge, Interpreter, Editor, Simulator |
 
 Warum sie so aufgeteilt sind: [docs/architecture.md](docs/architecture.md#repositories).
 

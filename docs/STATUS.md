@@ -1,8 +1,8 @@
 # Status
 
-What is built, what was confirmed on real hardware and what is still open. The detailed
-reports of the single hardware runs are part of the history of the repository; this file
-only keeps their results.
+What is built, what was confirmed on real hardware and what is still open. The hardware
+runs below took place before this repository was started, so they have a number instead of a
+commit.
 
 ## State
 
@@ -31,15 +31,16 @@ only prove that the firmware compiles; nothing was run on those boards.
 The acceptance commands are described in [firmware/README.md](../firmware/README.md).
 Each prints one line `… PASS` or `… FAIL`.
 
-| State | Date | Result |
+| Run | Date | Result |
 |---|---|---|
-| `44261c5` | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files` PASS, `hwcheck-sound-auto` 4 PASS, `hwcheck-play` 10 of 10 PASS (stop after 390 to 570 ms, lowest free memory 49 kB), `hwcheck-leds` 3 of 3 PASS, `hwcheck-power` 8 of 8 PASS with two steps that say nothing (see below). Free IRAM 2116 bytes. |
-| `bb4488b` | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files`, `hwcheck-sound-auto` and `hwcheck-leds-auto` PASS, without a connected train. Loading the page with 6 connections: 1.2 s, at least 33.5 kB free. |
+| 2 | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files` PASS, `hwcheck-sound-auto` 4 PASS, `hwcheck-play` 10 of 10 PASS (stop after 390 to 570 ms, lowest free memory 49 kB), `hwcheck-leds` 3 of 3 PASS, `hwcheck-power` 8 of 8 PASS with two steps that say nothing (see below). Free IRAM 2116 bytes. |
+| 1 | 2026-12-30 | `hwcheck-auto` 25 PASS, `hwcheck-net-web-files`, `hwcheck-sound-auto` and `hwcheck-leds-auto` PASS, without a connected train. Loading the page with 6 connections: 1.2 s, at least 33.5 kB free. |
 
-Everything after `bb4488b` (finer log of the loop stages, the rename to BriNode with
-BriSignal and BriCode) was built in host tests only and has **not** run on a device yet.
+After run 1 followed a finer log of the loop stages and the rename to BriNode with BriSignal
+and BriCode. That state passed a driving test with the horn by hand. This repository itself
+has **not** been built for a board or run on a device yet.
 
-Saving power, with `44261c5`: the cable was plugged in again during `current-ports`, so
+Saving power, from run 2: the cable was plugged in again during `current-ports`, so
 that step and `wake-touch` are not valid. Valid are the battery currents with a bright,
 dimmed and dark display: 95, 81 and 72 mA, extrapolated 5.2, 6.1 and 6.9 h with 500 mAh
 without a driving train. Checked by hand and reported as fine: horn without the cable
