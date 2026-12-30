@@ -89,6 +89,7 @@ enum class Text : uint8_t {
   DarkTap,
   Measuring,
   QuestionLeds,
+  HintPairFoundEachOther,
   Count,
 };
 

@@ -266,6 +266,19 @@ bool LegoDevices::motorsStopped() const {
   return true;
 }
 
+void LegoDevices::switchOffAll() {
+  for (auto& device : devices_) {
+    if (device && device->hub()) device->hub()->switchOff();
+  }
+}
+
+bool LegoDevices::allSwitchedOff() const {
+  for (const auto& device : devices_) {
+    if (device && device->connected()) return false;
+  }
+  return true;
+}
+
 bool LegoDevices::monitorCurrent(Device& hub, bool on) {
   auto* slot = find(hub);
   return slot && (*slot)->monitorCurrent(on);

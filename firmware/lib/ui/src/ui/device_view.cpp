@@ -67,6 +67,16 @@ bool DeviceRows::update(const DeviceRegistry& registry) {
   return changed;
 }
 
+bool DeviceRows::pairMissing() const {
+  bool hub = false;
+  bool remote = false;
+  for (size_t i = 0; i < count_; ++i) {
+    if (rows_[i].connected) return false;
+    (rows_[i].isRemote ? remote : hub) = true;
+  }
+  return hub && remote;
+}
+
 void formatDeviceState(const DeviceRow& row, char* out, size_t outSize) {
   if (!row.connected) {
     snprintf(out, outSize, "%s", text(Text::Lost));

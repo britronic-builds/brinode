@@ -54,6 +54,11 @@ Values that are estimated or chosen, not measured: warning from 3.5 V, switching
 3.3 V, 30 s and 60 s until the display is dark, switching off after 15 min without use
 and after 60 min with a tablet (E57), speeds 30/60/90 (E40).
 
+Not run on a device yet (E68): holding the power button for a second, on battery and with the
+cable. Do train and remote control go off, does the device stay off when the button is held
+longer, and does it stay on when the button is held while switching it on? The log line is
+`BUTTON hubs off after … ms`. Also the same after 15 min without use.
+
 ## Limits to keep in mind
 
 - **Instruction RAM (IRAM).** With Wi-Fi, Bluetooth and PSRAM only 2116 bytes are free on
@@ -111,6 +116,11 @@ Things that sessions noticed outside their task and that are still open.
   device, a second finger probably does not count.
 - New screens that refresh themselves have to ask `isTouched()` first
   (`ui/touch_input.h`), otherwise a tap gets lost while the list is rebuilt.
+
+- If the device goes off without warning, hub and remote control connect to each other. The
+  protocol connects them by themselves only if their network IDs are equal (LWP 6.3, hub
+  property `0x0C`). Giving the hub another ID could prevent that; whether the devices accept it,
+  and whether both green buttons still pair them, is only known after a trial.
 
 ### Third-party code
 

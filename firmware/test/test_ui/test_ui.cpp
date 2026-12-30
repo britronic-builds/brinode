@@ -1040,6 +1040,27 @@ void test_search_problems() {
   discovery.works = true;
 }
 
+// After a restart, while train and remote control are connected to each other.
+void test_device_list_when_the_pair_is_missing() {
+  openDevices();
+  train.isConnected = false;
+  remoteControl.isConnected = false;
+  registry.add(train);
+  run(200);
+  TEST_ASSERT_FALSE(showsText("Dann die Fernbedienung"));  // no remote control known
+  registry.add(remoteControl);
+  run(200);
+  TEST_ASSERT_TRUE(showsText("Dann die Fernbedienung"));
+  screenshot("devices_pair_missing");
+  checkLayout();
+  train.isConnected = true;
+  run(200);
+  TEST_ASSERT_FALSE(showsText("Dann die Fernbedienung"));
+  remoteControl.isConnected = true;
+  registry.remove(train);
+  registry.remove(remoteControl);
+}
+
 void test_device_list() {
   openDevices();
   registry.add(train);
@@ -2044,6 +2065,7 @@ int main() {
   RUN_TEST(test_no_devices);
   RUN_TEST(test_search_and_connect);
   RUN_TEST(test_search_problems);
+  RUN_TEST(test_device_list_when_the_pair_is_missing);
   RUN_TEST(test_device_list);
   RUN_TEST(test_hub_test_drives_the_train);
   RUN_TEST(test_hub_test_shows_every_port);

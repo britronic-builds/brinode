@@ -104,6 +104,10 @@ constexpr const char* kTexts[][kLanguages] = {
      "cable\nunplugged."},
     {"Leuchten beide Seiten gleich:\nrot, grün, blau, weiß,\nLauflicht, Regenbogen?",
      "Do both sides shine alike:\nred, green, blue, white,\nrunning light, rainbow?"},
+    {"Zug und Fernbedienung ausschalten.\nZug einschalten und warten, bis er da ist.\n"
+     "Dann die Fernbedienung einschalten.",
+     "Switch off the train and the remote.\nSwitch on the train and wait until it is here.\n"
+     "Then switch on the remote."},
 };
 static_assert(sizeof(kTexts) / sizeof(kTexts[0]) == static_cast<size_t>(Text::Count),
               "every text needs an entry");

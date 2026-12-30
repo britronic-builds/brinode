@@ -39,6 +39,9 @@ class DeviceRows {
   bool update(const DeviceRegistry& registry);
   size_t count() const { return count_; }
   const DeviceRow& at(size_t index) const { return rows_[index]; }
+  // Neither a hub nor a remote control is there, but both are known. Then they are probably
+  // connected to each other, and while they are, no search finds them (docs/decisions.md E68).
+  bool pairMissing() const;
 
  private:
   DeviceRow rows_[kCapacity];

@@ -195,6 +195,8 @@ void setDisplayState(DisplayState state) {
   }
 }
 
+bool powerButtonHeld() { return M5.BtnPWR.wasHold(); }
+
 void powerOff() {
   Serial.flush();
   M5.Display.sleep();

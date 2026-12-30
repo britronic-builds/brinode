@@ -32,6 +32,8 @@ class LegoDevices final : public LegoAdapter {
   void update(uint32_t nowMs) override;
   void setUpdateRunning(bool running) override;
   bool motorsStopped() const override;
+  void switchOffAll() override;
+  bool allSwitchedOff() const override;
   bool monitorCurrent(Device& hub, bool on) override;
   int current(const Device& hub) const override;
   bool switchOff(Device& hub) override;

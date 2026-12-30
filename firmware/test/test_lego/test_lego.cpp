@@ -373,6 +373,25 @@ void test_motor_unplugged_while_off() {
   TEST_ASSERT_NULL(s.motorDevice());
 }
 
+// Before the device goes off: nobody is left that could connect to the other.
+void test_switch_off_all() {
+  Setup s;
+  TEST_ASSERT_TRUE(s.lego.allSwitchedOff());
+  s.connectBoth();
+  s.motor().setSpeed(40);
+  s.run(50);
+  s.motor().stop();
+  s.lego.setUpdateRunning(true);  // as App::stopMotors() does
+  s.run(50);
+  TEST_ASSERT_FALSE(s.lego.allSwitchedOff());
+  s.lego.switchOffAll();
+  s.run(100);
+  TEST_ASSERT_TRUE(s.lego.allSwitchedOff());
+  TEST_ASSERT_EQUAL(127, s.radio.power);
+  TEST_ASSERT_EQUAL(3, s.registry.count());  // still known
+  TEST_ASSERT_FALSE(s.radio.isScanning());
+}
+
 void test_disconnect_on_request() {
   Setup s;
   s.connectBoth();
@@ -827,6 +846,7 @@ int main() {
   RUN_TEST(test_plug_and_unplug);
   RUN_TEST(test_lost_hub_stays_and_returns);
   RUN_TEST(test_motor_unplugged_while_off);
+  RUN_TEST(test_switch_off_all);
   RUN_TEST(test_disconnect_on_request);
   RUN_TEST(test_failed_connection);
   RUN_TEST(test_update_blocks_scan_and_motors);

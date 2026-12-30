@@ -36,6 +36,10 @@ bool setPortSupply(bool on);
 
 void setDisplayState(DisplayState state);
 
+// The power button is being held (1 s), reported once. The power chip cuts everything off by itself
+// after 4 s. Never on boards whose power chip does not tell.
+bool powerButtonHeld();
+
 // Does not return.
 void powerOff();
 
