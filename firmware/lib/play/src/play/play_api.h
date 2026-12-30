@@ -24,10 +24,14 @@
 
 namespace lpu {
 
-class PlayApi : public MessageListener, public ProgramShelf, private ProgramRunner::Target {
+class PlayApi : public MessageListener,
+                public ProgramShelf,
+                public KeyClaims,
+                private DeviceListener,
+                private ProgramRunner::Target {
  public:
-  // To the editor: a program and what is around it.
-  static constexpr size_t kMaxMessage = ProgramRunner::kMaxProgram + 128;
+  // To the editor. The manifest is the longest message, longer than a program.
+  static constexpr size_t kMaxMessage = ProgramRunner::kMaxManifest + 128;
   static constexpr uint32_t kReportMs = 100;    // at most ten values per second and device
   static constexpr uint32_t kRunReportMs = 50;  // at most twenty changes of the program
   // A scene that an editor only tries out disappears by itself.
@@ -50,7 +54,7 @@ class PlayApi : public MessageListener, public ProgramShelf, private ProgramRunn
   PlayApi& operator=(const PlayApi&) = delete;
 
   // Once the store works.
-  void begin() { library_.begin(text_, sizeof(text_)); }
+  void begin();
 
   // Once per tick.
   void update(uint32_t nowMs);
@@ -84,6 +88,9 @@ class PlayApi : public MessageListener, public ProgramShelf, private ProgramRunn
   StartResult startProgram(const char* id) override;
   const char* runningProgram() const override { return runner_.running() ? runner_.id() : nullptr; }
   bool programFailed() const override { return runner_.failed(); }
+
+  // KeyClaims: a button that the running program waits for.
+  bool claims(const char* remote, RemoteKey key) const override;
 
  private:
   static constexpr int kUnknown = -1000;
@@ -132,6 +139,10 @@ class PlayApi : public MessageListener, public ProgramShelf, private ProgramRunn
   void showScene(Scene scene);
   void updateScene(uint32_t nowMs);
   void releaseTrains();
+  // Buttons of remote controls, for the program and for the editors, which show what was pressed.
+  void onDeviceEvent(const DeviceEvent& event) override;
+  // nullptr if it is no paired remote control.
+  const PairedDevice* remoteOf(const char* id) const;
   // ProgramRunner::Target
   bool perform(const bricode::Action& action) override;
   // The lights stay on in the color in which they were blinking, and nothing moves any more. A
@@ -156,7 +167,7 @@ class PlayApi : public MessageListener, public ProgramShelf, private ProgramRunn
   void sendManifest(uint32_t client);
   void sendPrograms(uint32_t client, JsonVariantConst id);
   void sendRun(uint32_t client);
-  void sendState(uint32_t client, const Role& role, const char* key, JsonVariantConst value);
+  void sendState(uint32_t client, const char* role, const char* key, JsonVariantConst value);
   void sendStates(uint32_t client, Role& role, bool all);
   // To everybody if `client` is 0.
   void send(uint32_t client, const JsonDocument& message);

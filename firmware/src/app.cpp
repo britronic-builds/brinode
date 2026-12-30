@@ -81,6 +81,7 @@ void App::begin() {
   network_.begin(events_);
   play_->begin();  // the file system works by now
   hal::logMemory("network");
+  bridge_->setClaims(*play_);
   // After Wi-Fi: as soon as Bluetooth runs, the power saving of Wi-Fi must stay on.
   bridge_->begin();
   pairings_->begin();

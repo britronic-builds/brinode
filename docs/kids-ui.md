@@ -29,7 +29,7 @@ display. The page uses the messages `x.brinode.*` from [device-api.md](device-ap
 |---|---|
 | 0 Trying out | train back · stop · forward, colour of the hub LED |
 | 1 Picture chain | train drives (turtle · dog · hare), stop, wait, colour, sound on the M5Stack, repeat |
-| 2 When-then | in addition triggers: button of the remote control, colour (with a colour sensor module), button on the display |
+| 2 When-then | several rows, each with a trigger in front: start, button of the remote control (not the green one, E64). Later: colour (with a colour sensor module), button on the display |
 | 3 Blocks | in addition numbers, variables, comparisons |
 
 Size: the editor is served gzip-compressed from LittleFS (below 300 kB without Blockly,

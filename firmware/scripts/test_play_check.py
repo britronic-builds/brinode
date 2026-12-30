@@ -14,18 +14,23 @@ import play_check
 from serial_link import Check, SerialLink
 
 MANIFEST = {"devices": [{"role": "train1", "online": True, "caps": {"motor": {}}}]}
+REMOTE = {"role": "remote1", "online": True, "caps": {"buttons": {}}}
 
 
 class FakePlayDevice:
     """Serial port and WebSocket of the firmware, with a train."""
 
     def __init__(self, train=True, stops_when_left=True, reaches_ready=True,
-                 program_works=True, keeps_settings=True, color_s=0.05):
+                 program_works=True, keeps_settings=True, color_s=0.05,
+                 remote=True):
         self.color_s = color_s
         self.keeps_settings = keeps_settings
         self.max = 80
         self.program_works = program_works
         self.manifest = MANIFEST if train else {"devices": []}
+        self.remote = remote
+        if remote and train:
+            self.manifest = {"devices": MANIFEST["devices"] + [REMOTE]}
         self.stops_when_left = stops_when_left
         self.reaches_ready = reaches_ready
         self.output = []
@@ -43,7 +48,7 @@ class FakePlayDevice:
         elif command == "network":
             self._log("app", "NETWORK mode=client name=train ip=127.0.0.1")
         elif command == "selftest play" and not self.waiting:
-            self._log("selftest", "START play, 9 steps")
+            self._log("selftest", "START play, 11 steps")
             if self.reaches_ready:
                 self._wait_in("web-drive")
             else:
@@ -119,6 +124,9 @@ class FakePlayDevice:
                      else {"t": "ok", "id": message["id"]})
                 if message["t"] in ("program.run", "program.put"):
                     failed = [] if self.program_works else [{"dev": "train1"}]
+                    if self.waiting == "remote-button":  # and somebody presses it
+                        send({"t": "run", "state": "running", "rules": [], "failed": []})
+                        send({"t": "state", "dev": "remote1", "key": "button", "value": "a-plus"})
                     stored = {"program": message["program"]} if "program" in message else {}
                     send({"t": "run", "state": "running", "rules": [{"rule": 0, "path": [1]}],
                           "failed": failed, **stored})
@@ -141,10 +149,20 @@ class FakePlayDevice:
             self._log("selftest", "PASS web-program: details")
             self._wait_in("stored-program")
         elif self.waiting == "stored-program":
-            self.waiting = None
             self._log("selftest", "PASS stored-program: details")
-            result = "PASS" if self.stops_when_left else "FAIL"
-            self._log("selftest", f"RESULT {result} pass=9 fail=0 skip=0")
+            if self.remote:
+                self._wait_in("remote-button")
+            else:
+                self._log("selftest", "SKIP remote-button: no remote control connected")
+                self._finish()
+        elif self.waiting == "remote-button":
+            self._log("selftest", "PASS remote-button: details")
+            self._finish()
+
+    def _finish(self):
+        self.waiting = None
+        result = "PASS" if self.stops_when_left else "FAIL"
+        self._log("selftest", f"RESULT {result} pass=11 fail=0 skip=0")
 
 
 class PlayCheckTest(unittest.TestCase):
@@ -178,6 +196,15 @@ class PlayCheckTest(unittest.TestCase):
         put, delete = self.device.received[4:6]
         self.assertEqual(("program.put", "hwcheck"), (put["t"], put["program"]))
         self.assertEqual(("program.delete", "hwcheck"), (delete["t"], delete["program"]))
+
+        button = self.device.received[6]
+        self.assertEqual({"type": "button", "dev": "remote1", "button": "a-plus"},
+                         button["data"]["rules"][0]["when"])
+
+    def test_without_a_remote_control(self):
+        check = self.run_play(remote=False)
+        self.assertTrue(check.passed(), check.failures)
+        self.assertEqual("SKIP", check.steps["remote-button"][0])
 
     def test_settings_are_put_back(self):
         check = self.run_play()

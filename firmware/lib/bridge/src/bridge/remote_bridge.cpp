@@ -138,6 +138,7 @@ void RemoteBridge::press(const RemoteAssignment& remote, RemoteKey key) {
   const Device* target = registry_.find(remote.targets[side]);
   if (!target || !target->connected()) return;
   const Action action = actionOf(key);
+  if (action != Action::Stop && claims_ && claims_->claims(remote.remote, key)) return;
   if (auto* motor = target->as<MotorCapability>()) {
     if (action == Action::Stop) {
       motor->setSpeed(0);  // counts as a command, so nobody starts the motor again

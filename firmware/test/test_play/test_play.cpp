@@ -26,6 +26,7 @@ namespace {
 uint32_t nowMs = 0;
 constexpr char kHub[] = "lego-001122334400";
 constexpr char kMotor[] = "lego-001122334400-p1";
+constexpr char kRemote[] = "lego-001122334401";
 constexpr char kOtherMotor[] = "lego-001122334400-p0";
 
 class FakeChannel : public MessageChannel {
@@ -108,6 +109,7 @@ struct Setup {
 
   Setup() {
     nowMs = 1000;
+    bridge.setClaims(api);
     bridge.begin();
     pairings.begin();
     TEST_ASSERT_TRUE(lego.begin(registry));
@@ -144,6 +146,28 @@ struct Setup {
     lego.stopScan();
     run(100);
     TEST_ASSERT_NOT_NULL(registry.find(kMotor));
+  }
+  void connectRemote() {
+    TEST_ASSERT_TRUE(lego.startScan());
+    run(100);
+    TEST_ASSERT_TRUE(lego.connect(1));
+    run(1000);
+    lego.stopScan();
+    run(100);
+    TEST_ASSERT_NOT_NULL(registry.find(kRemote));
+  }
+  // Presses and releases a button.
+  void press(RemoteKey key) {
+    if (key == RemoteKey::Green) {
+      radio.pressGreen(true);
+      radio.pressGreen(false);
+    } else {
+      constexpr int kValues[] = {0x01, 0x7F, 0xFF};  // plus, red, minus
+      const int number = static_cast<int>(key) - 1;
+      radio.press(number / 3, kValues[number % 3]);
+      radio.press(number / 3, 0x00);
+    }
+    run(100);
   }
   std::string say(uint32_t client, const char* text) {
     channel.sent.clear();
@@ -191,7 +215,7 @@ void test_greeting() {
       "{\"name\":\"alight\",\"icon\":\"scene-alight\",\"until\":\"tapped\"},"
       "{\"name\":\"load\",\"icon\":\"scene-load\",\"until\":\"tapped\"},"
       "{\"name\":\"unload\",\"icon\":\"scene-unload\",\"until\":\"tapped\"}],"
-      "\"events\":[{\"name\":\"tapped\",\"icon\":\"when-event\"}]}}}]}}\n"
+      "\"events\":[{\"name\":\"tapped\",\"icon\":\"when-event\",\"level\":3}]}}}]}}\n"
       "{\"t\":\"programs\",\"programs\":[]}\n"
       "{\"t\":\"run\",\"state\":\"stopped\",\"rules\":[],\"failed\":[]}\n"
       "{\"t\":\"state\",\"dev\":\"train1\",\"key\":\"motor\",\"value\":0}\n",
@@ -358,7 +382,7 @@ void test_errors() {
       {R"({"t":"x.other","id":1})", "bad-message"},
       {R"({"id":1})", "bad-message"},
       {R"({"t":"settings.set","id":1})", "bad-message"},
-      {R"({"t":"settings.set","settings":{"level":2},"id":1})", "unsupported-level"},
+      {R"({"t":"settings.set","settings":{"level":3},"id":1})", "unsupported-level"},
       {R"({"t":"settings.set","settings":{"lang":"fr"},"id":1})", "unknown-value"},
       {R"({"t":"settings.set","settings":{"durations":{}},"id":1})", "bad-field"},
   };
@@ -765,6 +789,9 @@ void test_whole_manifest_fits() {
     explicit FakeHub(const char* id) : Device(id, kHubType, "A train with a long name") {}
     using Device::addCapability;
   };
+  struct FakeRemote : Device {
+    explicit FakeRemote(const char* id) : Device(id, kRemoteType, "A remote with a long name") {}
+  };
   struct FakeTrain {
     explicit FakeTrain(int number)
         : id("hub-000000000000-" + std::to_string(number)),
@@ -794,14 +821,21 @@ void test_whole_manifest_fits() {
     TEST_ASSERT_TRUE(s.registry.add(train.motor));
     TEST_ASSERT_TRUE(s.registry.add(train.lamp));
   }
+  // More devices are not remembered.
+  FakeRemote remotes[DeviceConfig::kMaxDevices - 4] = {
+      FakeRemote("remote-1"), FakeRemote("remote-2"), FakeRemote("remote-3"),
+      FakeRemote("remote-4")};
+  for (FakeRemote& remote : remotes) TEST_ASSERT_TRUE(s.registry.add(remote));
   s.run(200);
   s.api.onClientJoined(6);
   const std::string manifest = s.channel.take(6);
+  expectIn("\"role\":\"remote4\"", manifest);
   expectIn("\"role\":\"train4\"", manifest);
   expectIn("\"role\":\"display1\"", manifest);
   expectIn("\"role\":\"leds1\"", manifest);
-  steps = R"({"op":"wait","time":"short"})";
-  while (steps.size() < 3900) steps += R"(,{"op":"wait","time":"short"})";
+  // The shortest step there is.
+  steps = R"({"op":"stop.all"})";
+  while (steps.size() < 3980) steps += R"(,{"op":"stop.all"})";
   expectIn("\"ok\"", s.say(5, runData(steps.c_str()).c_str()));
 }
 
@@ -840,13 +874,13 @@ void test_speeds_end_a_program() {
 void test_level() {
   Setup s;
   s.api.onClientJoined(5);
-  expectIn("\"level\":1", s.say(5, R"({"t":"settings.set","settings":{"level":1},"id":4})"));
+  expectIn("\"level\":2", s.say(5, R"({"t":"settings.set","settings":{"level":2},"id":4})"));
   PlayApi again(s.engine, s.registry, s.pairings, s.store, s.programs, s.channel);
   again.onClientJoined(1);
   s.channel.sent.clear();
   const char* get = R"({"t":"settings.get","id":1})";
   again.onClientMessage(1, get, strlen(get));
-  expectIn("\"level\":1", s.channel.take(1));
+  expectIn("\"level\":2", s.channel.take(1));
 }
 
 // --- Programs ----------------------------------------------------------------------------
@@ -874,6 +908,134 @@ void test_program() {
   s.run(3000);
   TEST_ASSERT_EQUAL(0, s.speed());
   expectIn("{\"t\":\"run\",\"state\":\"stopped\",\"rules\":[],\"failed\":[]}", s.channel.take(5));
+}
+
+// --- Buttons of the remote control ----------------------------------------------------------
+
+struct RemoteSetup : Setup {
+  RemoteSetup() {
+    api.begin();
+    connectTrain();
+    connectRemote();
+    api.onClientJoined(5);
+    run(200);
+  }
+  void start(const char* rules) {
+    const std::string text =
+        std::string(R"({"t":"program.run","id":1,"data":{"v":1,"level":2,"rules":[)") + rules +
+        "]}}";
+    expectIn("\"ok\"", say(5, text.c_str()));
+    run(100);
+  }
+};
+
+constexpr char kButtonRules[] =
+    R"({"when":{"type":"button","dev":"remote1","button":"a-plus"},)"
+    R"("do":[{"op":"motor.run","dev":"train1","speed":"medium"}]},)"
+    R"({"when":{"type":"button","dev":"remote1","button":"b-stop"},)"
+    R"("do":[{"op":"motor.run","dev":"train1","speed":"slow","dir":"rev"}]})";
+
+void test_remote_in_the_manifest() {
+  Setup s;
+  s.api.begin();
+  s.api.onClientJoined(5);
+  s.connectRemote();
+  // Nothing that a button could start.
+  expectIn("\"devices\":[]", s.channel.take(5));
+  s.connectTrain();
+  const std::string all = s.channel.take(5);
+  expectIn(
+      "{\"role\":\"remote1\",\"name\":\"Handset\",\"icon\":\"remote\",\"online\":true,\"caps\":{"
+      "\"buttons\":{\"buttons\":[{\"name\":\"a-plus\",\"icon\":\"remote-a-plus\"},"
+      "{\"name\":\"a-stop\",\"icon\":\"remote-a-stop\"},"
+      "{\"name\":\"a-minus\",\"icon\":\"remote-a-minus\"},"
+      "{\"name\":\"b-plus\",\"icon\":\"remote-b-plus\"},"
+      "{\"name\":\"b-stop\",\"icon\":\"remote-b-stop\"},"
+      "{\"name\":\"b-minus\",\"icon\":\"remote-b-minus\"}]}}}",
+      all);
+  TEST_ASSERT_NULL(strstr(all.c_str(), "green\",\"icon"));
+  s.radio.switchOff(SimulatedLego::kRemote);
+  s.run(200);
+  expectIn("\"icon\":\"remote\",\"online\":false", s.channel.take(5));
+}
+
+void test_editors_hear_about_buttons() {
+  RemoteSetup s;
+  s.channel.take(5);
+  s.press(RemoteKey::BPlus);
+  expectIn("{\"t\":\"state\",\"dev\":\"remote1\",\"key\":\"button\",\"value\":\"b-plus\"}\n",
+           s.channel.take(5));
+  s.press(RemoteKey::Green);
+  TEST_ASSERT_NULL(strstr(s.channel.take(5).c_str(), "\"button\""));
+}
+
+void test_button_starts_a_rule() {
+  RemoteSetup s;
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(10, s.speed());  // drives by hand, no program runs
+  s.press(RemoteKey::AStop);
+  s.start(kButtonRules);
+  TEST_ASSERT_EQUAL(0, s.speed());
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(60, s.speed());
+  // The rule has ended, but the button still belongs to it.
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(60, s.speed());
+  // This one is not used by the program.
+  s.press(RemoteKey::AMinus);
+  TEST_ASSERT_EQUAL(50, s.speed());
+  s.say(5, R"({"t":"program.stop"})");
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(10, s.speed());
+}
+
+void test_red_button_stops_and_starts_its_rule() {
+  RemoteSetup s;
+  s.start(R"({"when":{"type":"start"},"do":[{"op":"motor.run","dev":"train1","speed":"fast"}]},)"
+          R"({"when":{"type":"button","dev":"remote1","button":"a-stop"},"do":[)"
+          R"({"op":"wait","time":1},{"op":"motor.run","dev":"train1","speed":"slow"}]})");
+  TEST_ASSERT_EQUAL(90, s.speed());
+  s.press(RemoteKey::AStop);
+  TEST_ASSERT_EQUAL(0, s.speed());
+  s.run(1200);
+  TEST_ASSERT_EQUAL(30, s.speed());
+}
+
+void test_green_button_ends_the_program() {
+  RemoteSetup s;
+  s.start(kButtonRules);
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(60, s.speed());
+  s.press(RemoteKey::Green);
+  TEST_ASSERT_EQUAL(0, s.speed());
+  s.press(RemoteKey::BStop);
+  TEST_ASSERT_EQUAL(0, s.speed());
+  expectIn("\"stopped\"", s.channel.take(5));
+}
+
+// Without "dev" the only remote control is meant.
+void test_wait_until_a_button() {
+  RemoteSetup s;
+  s.start(R"({"when":{"type":"start"},"do":[)"
+          R"({"op":"wait.until","until":{"type":"button","button":"a-minus"}},)"
+          R"({"op":"motor.run","dev":"train1","speed":"slow"}]})");
+  s.press(RemoteKey::APlus);
+  TEST_ASSERT_EQUAL(10, s.speed());
+  s.press(RemoteKey::AMinus);
+  TEST_ASSERT_EQUAL(30, s.speed());
+}
+
+// The program was checked with the remote control.
+void test_forgotten_remote_ends_the_program() {
+  RemoteSetup s;
+  s.start(kButtonRules);
+  s.press(RemoteKey::APlus);
+  s.radio.switchOff(SimulatedLego::kRemote);
+  s.run(200);
+  TEST_ASSERT_EQUAL(60, s.speed());  // only out of reach
+  s.pairings.forget(kRemote, s.lego);
+  s.run(200);
+  expectIn("\"stopped\"", s.channel.take(5));
 }
 
 // As the tablet records them: any speed, and a pause between all steps.
@@ -1285,7 +1447,9 @@ class Person : public selftest::Prompt {
   bool hasTouch() const override { return true; }
   void showTarget(const selftest::Rect&) override {}
   void showQuestion(selftest::Question) override { asked_ = true; }
-  void showInstruction(selftest::Instruction, int) override {}
+  void showInstruction(selftest::Instruction instruction, int detail) override {
+    if (instruction == selftest::Instruction::PressKeyTimes) askedKey = selftest::keyOf(detail);
+  }
   void clear() override {}
   bool takeTouch(selftest::Point&) override { return false; }
   selftest::Answer takeAnswer() override {
@@ -1293,6 +1457,7 @@ class Person : public selftest::Prompt {
     asked_ = false;
     return asked ? selftest::Answer::Yes : selftest::Answer::None;
   }
+  int askedKey = -1;
 
  private:
   bool asked_ = false;
@@ -1307,8 +1472,9 @@ struct TestRun : Setup {
   WebDriveStep leave{"web-leave", bench, api};
   WebDriveStep program{"web-program", bench, api};
   WebDriveStep stored{"stored-program", bench, api, "hwcheck"};
-  selftest::Step* steps[6] = {&hub, &hold, &drive, &leave, &program, &stored};
-  selftest::Suite suite{"play", steps, 6};
+  ButtonProgramStep button{"remote-button", bench, api};
+  selftest::Step* steps[7] = {&hub, &hold, &drive, &leave, &program, &stored, &button};
+  selftest::Suite suite{"play", steps, 7};
   selftest::Runner runner{&suite, 1, person};
   bool editorStops = true;
 
@@ -1334,6 +1500,11 @@ struct TestRun : Setup {
             message.replace(message.find("program.run\""), 12,
                             "program.put\",\"program\":\"hwcheck\"");
           }
+          if (runner.currentStep() == 6) {
+            const std::string start = R"({"type":"start"})";
+            message.replace(message.find(start), start.size(),
+                            R"({"type":"button","dev":"remote1","button":"a-plus"})");
+          }
           say(client, message.c_str());
         } else {
           say(client, R"({"t":"do","op":"motor.run","speed":"medium"})");
@@ -1344,7 +1515,12 @@ struct TestRun : Setup {
         if (runner.currentStep() == 2) say(client, R"({"t":"stop"})");
         api.onClientLeft(client);
       } else if (!api.enabled()) {
+        if (startedMs != 0) api.onClientLeft(client);
         startedMs = 0;
+      }
+      if (person.askedKey >= 0) {
+        press(static_cast<RemoteKey>(person.askedKey));
+        person.askedKey = -1;
       }
     }
     return runner.passed();
@@ -1389,6 +1565,11 @@ void test_self_test() {
   expectIn("off 35, on 1", s.drive.detail());
   expectIn("off 35, on 1", s.program.detail());
   expectIn("off 35, on 1", s.stored.detail());
+  TEST_ASSERT_EQUAL_STRING("no remote control connected", s.button.detail());
+  s.api.begin();
+  s.connectRemote();
+  TEST_ASSERT_TRUE_MESSAGE(s.runTest(), s.report());
+  expectIn("off 35, on 1", s.button.detail());
   TEST_ASSERT_FALSE(s.api.enabled());
 
   s.editorStops = false;
@@ -1580,6 +1761,13 @@ int main() {
   RUN_TEST(test_speeds_end_a_program);
   RUN_TEST(test_level);
   RUN_TEST(test_program);
+  RUN_TEST(test_remote_in_the_manifest);
+  RUN_TEST(test_editors_hear_about_buttons);
+  RUN_TEST(test_button_starts_a_rule);
+  RUN_TEST(test_red_button_stops_and_starts_its_rule);
+  RUN_TEST(test_green_button_ends_the_program);
+  RUN_TEST(test_wait_until_a_button);
+  RUN_TEST(test_forgotten_remote_ends_the_program);
   RUN_TEST(test_recorded_program);
   RUN_TEST(test_program_repeats_until_stop);
   RUN_TEST(test_program_errors);

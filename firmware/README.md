@@ -101,11 +101,13 @@ connected before, have to come back without a touch, with assignment and top spe
 40 seconds the display asks for their green buttons, because they switch themselves off after a while;
 the result says so.
 
-`hwcheck-play` needs USB, Wi-Fi and a train that is paired already, but no remote control. The person
+`hwcheck-play` needs USB, Wi-Fi and a train that is paired already, but no remote control; with one connected there is one step more. The person
 holds the train and confirms. Then the PC takes the place of a tablet: it starts the motor over the
 WebSocket `/ws` and stops it, a second time it just closes the connection, and a third time it sends
 a program that stops the motor at its end. For the fourth time it only stores that program (`hwcheck`,
 deleted afterwards), and the device starts it by itself. The device judges all of them by the motor current.
+If a remote control is connected, the PC then sends a program whose row begins with its button A+, and
+the display asks to press it (step `remote-button`, otherwise `SKIP`).
 At the end the display shows people who want to get on the train: tap the picture once.
 
 `hwcheck-lego-net` needs USB, Wi-Fi and `secrets.ini`. Before each step it waits until train and
@@ -262,11 +264,11 @@ everyone in the network, so never log passwords.
 | `lib/pairing` | Remembered devices and their settings | `bridge`, `devices`, `storage`, `core` |
 | `lib/power` | Display brightness, battery warning, switching off, record of the time on battery | `storage` |
 | `lib/bridge_test` | Self-test steps for both | additionally `lego/lego_self_test.h`, `selftest` |
-| `lib/play` | A tablet operates motors and lights directly: messages on `/ws`, device manifest | `pairing`, `engine`, `devices`, `storage`, `core`, ArduinoJson |
+| `lib/play` | A tablet operates motors and lights directly: messages on `/ws`, device manifest | `pairing`, `bridge`, `engine`, `devices`, `storage`, `core`, ArduinoJson |
 | `lib/play_test` | Self-test steps for it | additionally `lego/lego_self_test.h`, `selftest` |
 | `lib/leds` | Built-in lamps as a device: colors and effects. The output is in `src/hal/leds.cpp` | `devices`, `core` |
 | `lib/leds_test` | Self-test steps for it | `leds`, `selftest` |
-| `lib/setup` | Settings on the tablet: messages `x.brinode.*` | `pairing`, `engine`, `devices`, `storage`, `core`, ArduinoJson |
+| `lib/setup` | Settings on the tablet: messages `x.brinode.*` | `pairing`, `bridge`, `engine`, `devices`, `storage`, `core`, ArduinoJson |
 | `lib/ui` | Screens and texts | LVGL, `core`, `devices`, `engine`, `pairing`, `selftest`, `storage` |
 | `lib/net` | Settings, Wi-Fi procedure, update supervision, log streams; tested on the host | `core`, `storage`, sockets |
 | `lib/net/src/net/esp32` | Web server, Wi-Fi driver, updates | additionally the Arduino core |

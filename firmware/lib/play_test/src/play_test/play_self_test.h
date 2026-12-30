@@ -41,14 +41,16 @@ class WebDriveStep : public selftest::Step {
   void end() override;
   bool needsPerson() const override { return true; }
 
+ protected:
+  LegoTestBench& bench_;
+  PlayApi& play_;
+
  private:
   enum class Phase : uint8_t { Idle, Waiting, Running, Stopping };
 
   void enter(Phase phase, uint32_t nowMs);
   int average() const { return samples_ ? sum_ / samples_ : -1; }
 
-  LegoTestBench& bench_;
-  PlayApi& play_;
   const char* const stored_;
   bool started_ = false;
   Phase phase_ = Phase::Idle;
@@ -58,6 +60,18 @@ class WebDriveStep : public selftest::Step {
   int idleMa_ = 0;
   int runningMa_ = 0;
   char motorId_[Device::kIdSize] = "";
+};
+
+// The editor sends a program that starts the motor when the button A+ of the remote control is
+// pressed, and stops it at its end. The person presses it. Skipped without a remote control.
+class ButtonProgramStep : public WebDriveStep {
+ public:
+  using WebDriveStep::WebDriveStep;
+  selftest::Status begin(selftest::Prompt& prompt, uint32_t nowMs) override;
+  selftest::Status poll(selftest::Prompt& prompt, uint32_t nowMs) override;
+
+ private:
+  bool asked_ = false;
 };
 
 // The display shows people who want to get on: passes when somebody taps them and the animation

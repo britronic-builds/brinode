@@ -1,5 +1,6 @@
-"""Hardware checklist of WP-24, WP-25, WP-28, WP-29 and WP-33: this PC takes the place of the tablet and
-drives the train over the WebSocket /ws. The device measures whether the motor runs and stops."""
+"""Hardware checklist of WP-24, WP-25, WP-28, WP-29, WP-30 and WP-33: this PC takes the place of
+the tablet and drives the train over the WebSocket /ws. The device measures whether the motor runs
+and stops."""
 
 import time
 
@@ -14,6 +15,7 @@ STORED_ID = "hwcheck"  # as in src/hardware_test.cpp
 RESULT_TIMEOUT_S = 90
 # A color stays 0.5 s before the next one of a program. The device reports it every 100 ms.
 MIN_COLOR_S = 0.3
+BUTTON_TIMEOUT_S = 60  # WebDriveStep::kTimeoutMs in play_self_test.h
 DRIVE_S = 2.5  # long enough for the device to measure the current
 
 
@@ -28,6 +30,7 @@ class Tablet:
             trains = [d for d in devices if "motor" in d["caps"] and d["online"]]
             expect(trains, f"no train in the manifest: {devices}")
             self.trains = [d["role"] for d in trains]
+            self.remotes = [d["role"] for d in devices if "buttons" in d["caps"] and d["online"]]
             self.train = None  # under test, known after drive()
         except Exception:
             self.close()
@@ -62,19 +65,25 @@ class Tablet:
         self.train = train
         return answered
 
-    def program(self):
+    def program(self, triggers=({"type": "start"},)):
         """Medium speed for a while, then stop. Meanwhile three colors in a row."""
         return {"v": 1, "rules": [
-            {"when": {"type": "start"}, "do": [
+            {"when": trigger, "do": [
                 {"op": "motor.run", "dev": self.train, "speed": "medium"},
                 *({"op": "rgb.set", "dev": self.train, "color": color}
                   for color in ("red", "green", "blue")),
                 {"op": "wait", "time": "medium"},
                 {"op": "motor.stop", "dev": self.train},
-            ]}]}
+            ]} for trigger in triggers]}
 
     def run_program(self):
         return self.ask({"t": "program.run", "data": self.program()})
+
+    def run_button_program(self):
+        """The same, but the button A+ of any remote control starts it."""
+        expect(self.remotes, "no remote control in the manifest")
+        return self.ask({"t": "program.run", "data": self.program(
+            [{"type": "button", "dev": remote, "button": "a-plus"} for remote in self.remotes])})
 
     def store_program(self):
         return self.ask({"t": "program.put", "program": STORED_ID, "data": self.program()})
@@ -179,6 +188,31 @@ def run_stored_program(link, host, port, train):
     link.out(f"... stored-program: stored after {answered} ms")
 
 
+def run_button_program(link, host, port, train):
+    """A button of the remote control starts the motor. Not without a remote control."""
+    step = "remote-button"
+    check = link.check
+    link.wait_for(lambda: check.ready or step in check.steps or check.result is not None,
+                  READY_TIMEOUT_S)
+    if check.steps.get(step, ("",))[0] == "SKIP":
+        link.out(f"... {step}: skipped, no remote control is connected")
+        return
+    ready_for(link, step)
+    tablet = Tablet(host, port)
+    tablet.train = train
+    with link.background():
+        try:
+            tablet.run_button_program()
+            link.out(">>> Please press A+ on the remote control once.")
+            # The device judges by the current. When its step is over, the program has ended.
+            tablet.socket.wait_for(lambda message: message["t"] == "state"
+                                   and message["key"] == "button", BUTTON_TIMEOUT_S)
+            tablet.wait_for_run(lambda run: run["rules"])
+            tablet.wait_for_run(lambda run: not run["rules"])
+        finally:
+            tablet.close()
+
+
 def change_settings(link, host, port):
     """Changes the top speed as the page for parents does, and puts it back. After the self-test:
     during it the device answers "busy"."""
@@ -213,6 +247,7 @@ def run_play(link, port=80):
         drive_and_leave(link, check.network["ip"], port)
         run_program(link, check.network["ip"], port, train)
         run_stored_program(link, check.network["ip"], port, train)
+        run_button_program(link, check.network["ip"], port, train)
         link.out(">>> Please tap the picture on the display once.")
     except (CheckError, OSError, ValueError, KeyError) as e:
         check.failures.append(f"tablet: {type(e).__name__}: {e}")

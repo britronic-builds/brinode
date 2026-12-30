@@ -14,6 +14,7 @@ commit.
 | Touch (WP-14) | done, confirmed on hardware | – |
 | Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off |
 | Picture chain, level 1, programs on the display (WP-25, WP-33) | done, confirmed on hardware | – |
+| When-then, level 2, with the buttons of the remote control (WP-30) | done, host tests only | Build for the boards; `hwcheck-play` with a connected remote control (step `remote-button`); by hand: a program with two rows on a real tablet |
 | Train sounds (WP-27), pictures to tap (WP-29), built-in LEDs (WP-26) | done, confirmed on hardware | Power consumption of the LEDs |
 | Setting up from the tablet, child lock (WP-28) | done, used on hardware | No automatic check of the page on a real tablet |
 | Page on the home screen (E47) | done | By hand on Android and iPad: is the address bar gone, are picture and name right? |
@@ -85,6 +86,8 @@ Things that sessions noticed outside their task and that are still open.
 - If the light blinks while driving, a motor command, also a stop, can wait up to about
   100 ms for the answer to the last colour (E49). For that the library would have to send
   commands for different ports without waiting for the other's answer.
+- A program with a row that begins with a button never ends by itself. As long as the
+  train is connected it counts as use (E57), so the device does not switch itself off.
 - After a restart the device knows motor and light of a train only once it is connected.
   Until then the manifest shows only its colour, as not reachable.
 - If the tablet sets the colour of the train, it no longer matches the remote control

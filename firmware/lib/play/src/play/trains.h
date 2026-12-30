@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "devices/device_registry.h"
+#include "devices/remote_key.h"
 #include "engine/scene.h"
 #include "pairing/pairings.h"
 
@@ -74,10 +75,23 @@ const EffectAction* effectOf(const char* action);
 // Empty without lamps, and as long as there is no train: then the manifest does not list them.
 RoleDevices ledsOf(const Pairings& pairings, const DeviceRegistry& registry);
 
-// Highest level that this firmware offers (docs/concept.md in BriCode): chains of pictures.
-constexpr int kMaxPlayLevel = 1;
-// Highest level of the programs it runs. A recorded chain has numbers for speeds and pauses, and
-// that is level 2.
+// The buttons of a remote control that a program can wait for, with their names in the manifest and
+// in programs. Not the green one: it is the emergency stop, which ends the program.
+struct RemoteButton {
+  RemoteKey key;
+  const char* name;
+};
+constexpr RemoteButton kRemoteButtons[] = {
+    {RemoteKey::APlus, "a-plus"}, {RemoteKey::AStop, "a-stop"}, {RemoteKey::AMinus, "a-minus"},
+    {RemoteKey::BPlus, "b-plus"}, {RemoteKey::BStop, "b-stop"}, {RemoteKey::BMinus, "b-minus"},
+};
+// nullptr if there is no such button.
+const RemoteButton* remoteButtonOf(const char* name);
+const RemoteButton* remoteButtonOf(RemoteKey key);
+
+// Highest level that this firmware offers (docs/concept.md in BriCode): rows with a trigger.
+constexpr int kMaxPlayLevel = 2;
+// Highest level of the programs it runs.
 constexpr int kMaxProgramLevel = 2;
 
 // Names of the entries of SpeedTable in the manifest, in programs and in the settings.

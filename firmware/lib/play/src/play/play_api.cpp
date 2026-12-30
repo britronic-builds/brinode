@@ -12,8 +12,7 @@ namespace {
 constexpr char kTag[] = "play";
 constexpr char kLanguageKey[] = "play_lang";
 constexpr char kLevelKey[] = "play_level";
-constexpr uint8_t kNesting = 16;  // of a message: enough for kDepth
-constexpr int kDepth = 4;         // of the steps in a program
+constexpr int kDepth = 4;  // of the steps in a program
 // A light that shines in several colors at once.
 constexpr char kNoColor[] = "none";
 constexpr uint32_t kBlinkMs = 250;  // on, and as long off: twice a second
@@ -47,6 +46,11 @@ bool isId(JsonVariantConst id) { return id.is<uint32_t>(); }
 }  // namespace
 
 // --- Clients ------------------------------------------------------------------------------
+
+void PlayApi::begin() {
+  library_.begin(text_, sizeof(text_));
+  registry_.addListener(*this);
+}
 
 void PlayApi::onClientJoined(uint32_t client) {
   uint32_t* slot = nullptr;
@@ -116,7 +120,8 @@ void PlayApi::onClientMessage(uint32_t client, const char* text, size_t length) 
   if (!known || client == 0) return;
 
   JsonDocument document;
-  if (deserializeJson(document, text, length, DeserializationOption::NestingLimit(kNesting)) ||
+  if (deserializeJson(document, text, length,
+                      DeserializationOption::NestingLimit(ProgramRunner::kNesting)) ||
       !document.is<JsonObject>()) {
     LOG_W(kTag, "unreadable message");
     return answer(client, JsonVariantConst(), {"bad-json", "not a JSON object", nullptr});
@@ -757,18 +762,44 @@ void PlayApi::sendStates(uint32_t client, Role& role, bool all) {
   if (devices.motor && (all || devices.motor->speed() != role.motor)) {
     if (!all) role.motor = devices.motor->speed();
     value.set(devices.motor->speed());
-    sendState(client, role, "motor", value);
+    sendState(client, role.name, "motor", value);
   }
   if (devices.light && (all || devices.light->brightness() != role.light)) {
     if (!all) role.light = devices.light->brightness();
     value.set(devices.light->brightness());
-    sendState(client, role, "light", value);
+    sendState(client, role.name, "light", value);
   }
   if (devices.rgb && role.color && (all || role.color != role.reported)) {
     if (!all) role.reported = role.color;
     value.set(role.color);
-    sendState(client, role, "rgb", value);
+    sendState(client, role.name, "rgb", value);
   }
+}
+
+const PairedDevice* PlayApi::remoteOf(const char* id) const {
+  const DeviceConfig& config = pairings_.config();
+  for (size_t i = 0; i < config.count(); ++i) {
+    const PairedDevice& paired = config.at(i);
+    if (paired.kind == DeviceKind::Remote && is(paired.id, id)) return &paired;
+  }
+  return nullptr;
+}
+
+void PlayApi::onDeviceEvent(const DeviceEvent& event) {
+  if (event.type != DeviceEvent::Type::ButtonPressed) return;
+  const PairedDevice* remote = remoteOf(event.device->id());
+  const RemoteButton* button = remoteButtonOf(static_cast<RemoteKey>(event.value));
+  if (!remote || !button) return;
+  runner_.reportButton(remote->role, *button);
+  JsonDocument value;
+  value.set(button->name);
+  sendState(0, remote->role, "button", value);
+}
+
+bool PlayApi::claims(const char* remote, RemoteKey key) const {
+  const PairedDevice* paired = remoteOf(remote);
+  const RemoteButton* button = remoteButtonOf(key);
+  return paired && button && runner_.usesButton(paired->role, *button);
 }
 
 // --- Messages -----------------------------------------------------------------------------
@@ -806,11 +837,11 @@ void PlayApi::sendRun(uint32_t client) {
   send(client, message);
 }
 
-void PlayApi::sendState(uint32_t client, const Role& role, const char* key,
+void PlayApi::sendState(uint32_t client, const char* role, const char* key,
                         JsonVariantConst value) {
   JsonDocument message;
   message["t"] = "state";
-  message["dev"] = role.name;
+  message["dev"] = role;
   message["key"] = key;
   message["value"] = value;
   send(client, message);

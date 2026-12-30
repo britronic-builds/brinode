@@ -559,6 +559,7 @@ struct PlaySteps {
         leave("web-leave", bench, play),
         program("web-program", bench, play),
         stored("stored-program", bench, play, "hwcheck"),
+        button("remote-button", bench, play),
         scene("display-scene", play.scenes()) {}
 
   HubStep hub;
@@ -568,12 +569,13 @@ struct PlaySteps {
   WebDriveStep leave;
   WebDriveStep program;
   WebDriveStep stored;  // ID as in scripts/play_check.py
+  ButtonProgramStep button;
   SceneStep scene;
   CheckStep memory{"web-memory", checkMemory};
   CheckStep stacks{"web-stacks", checkStacks};
 
-  Step* const all[10] = {&hub,     &motorFound, &hold,  &drive,  &leave,
-                         &program, &stored,     &scene, &memory, &stacks};
+  Step* const all[11] = {&hub,    &motorFound, &hold,  &drive,  &leave, &program,
+                         &stored, &button,     &scene, &memory, &stacks};
 };
 
 // --- Touch ------------------------------------------------------------------------------

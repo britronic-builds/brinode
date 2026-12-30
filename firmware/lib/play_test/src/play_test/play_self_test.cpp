@@ -149,6 +149,26 @@ void WebDriveStep::end() {
   if (device && device->has(CapabilityType::Motor)) device->as<MotorCapability>()->stop();
 }
 
+Status ButtonProgramStep::begin(Prompt& prompt, uint32_t nowMs) {
+  asked_ = false;
+  const Device* remote = bench_.remote();
+  if (!remote || !remote->connected()) {
+    setDetail("no remote control connected");
+    return Status::Skip;
+  }
+  return WebDriveStep::begin(prompt, nowMs);
+}
+
+Status ButtonProgramStep::poll(Prompt& prompt, uint32_t nowMs) {
+  // Before the program has arrived, the button would do nothing.
+  if (!asked_ && play_.runningProgram()) {
+    asked_ = true;
+    prompt.showInstruction(Instruction::PressKeyTimes,
+                           selftest::keyTimes(static_cast<int>(RemoteKey::APlus), 1));
+  }
+  return WebDriveStep::poll(prompt, nowMs);
+}
+
 Status SceneStep::begin(Prompt&, uint32_t nowMs) {
   stage_.show(Scene::Board);
   shownMs_ = nowMs;

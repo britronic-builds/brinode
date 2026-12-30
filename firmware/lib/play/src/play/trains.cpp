@@ -59,7 +59,43 @@ void addEffect(JsonArray actions, const EffectAction& effect) {
   addColors(param["colors"].to<JsonArray>(), false);
 }
 
+void addRemote(JsonObject entry, const PairedDevice& paired, bool online) {
+  entry["role"] = paired.role;
+  char label[kDisplayNameSize];
+  copyLabel(label, paired.name, kMaxLabelLetters);
+  if (label[0]) entry["name"] = label;
+  entry["icon"] = "remote";
+  entry["online"] = online;
+  JsonArray buttons = entry["caps"]["buttons"]["buttons"].to<JsonArray>();
+  for (const RemoteButton& known : kRemoteButtons) {
+    JsonObject button = buttons.add<JsonObject>();
+    button["name"] = known.name;
+    char icon[24];
+    snprintf(icon, sizeof(icon), "remote-%s", known.name);
+    button["icon"] = icon;
+  }
+}
+
+bool connected(const PairedDevice& paired, const DeviceRegistry& registry) {
+  const Device* device = registry.find(paired.id);
+  return device && device->connected();
+}
+
 }  // namespace
+
+const RemoteButton* remoteButtonOf(const char* name) {
+  for (const RemoteButton& known : kRemoteButtons) {
+    if (strcmp(known.name, name) == 0) return &known;
+  }
+  return nullptr;
+}
+
+const RemoteButton* remoteButtonOf(RemoteKey key) {
+  for (const RemoteButton& known : kRemoteButtons) {
+    if (known.key == key) return &known;
+  }
+  return nullptr;
+}
 
 Scene sceneOf(const char* action) {
   for (const SceneAction& known : kSceneActions) {
@@ -111,6 +147,7 @@ uint32_t abilitySignature(const Pairings& pairings, const DeviceRegistry& regist
   uint32_t value = 2166136261u;
   const DeviceConfig& config = pairings.config();
   for (size_t i = 0; i < config.count(); ++i) {
+    if (config.at(i).kind == DeviceKind::Remote) value = hash(value, config.at(i).role);
     const RoleDevices devices = devicesOf(config.at(i), registry);
     if (!devices.usable()) continue;
     value = hash(value, config.at(i).role);
@@ -132,10 +169,9 @@ uint32_t manifestSignature(const Pairings& pairings, const DeviceRegistry& regis
   const DeviceConfig& config = pairings.config();
   for (size_t i = 0; i < config.count(); ++i) {
     const PairedDevice& paired = config.at(i);
-    const RoleDevices devices = devicesOf(paired, registry);
-    if (!devices.usable()) continue;
+    if (paired.kind != DeviceKind::Remote && !devicesOf(paired, registry).usable()) continue;
     value = hash(value, paired.name);
-    const uint8_t facts[] = {static_cast<uint8_t>(paired.symbol), devices.online()};
+    const uint8_t facts[] = {static_cast<uint8_t>(paired.symbol), connected(paired, registry)};
     value = hash(value, facts, sizeof(facts));
   }
   return value;
@@ -198,6 +234,12 @@ size_t writeManifest(const Pairings& pairings, const DeviceRegistry& registry, M
     }
   }
   if (list.size() > 0) {
+    // Without a train there is nothing that a button could start.
+    for (size_t i = 0; i < config.count(); ++i) {
+      const PairedDevice& paired = config.at(i);
+      if (paired.kind != DeviceKind::Remote) continue;
+      addRemote(list.add<JsonObject>(), paired, connected(paired, registry));
+    }
     JsonObject entry = list.add<JsonObject>();
     entry["role"] = kDisplayRole;
     entry["icon"] = "display";
@@ -212,6 +254,9 @@ size_t writeManifest(const Pairings& pairings, const DeviceRegistry& registry, M
     JsonObject event = custom["events"].to<JsonArray>().add<JsonObject>();
     event["name"] = kTappedEvent;
     event["icon"] = "when-event";
+    // The display can only be tapped while a picture is shown, so a row that begins with it would
+    // seem to do nothing. Levels 1 and 2 use it through `until`.
+    event["level"] = 3;
   }
   if (ledsOf(pairings, registry).usable()) {
     JsonObject entry = list.add<JsonObject>();

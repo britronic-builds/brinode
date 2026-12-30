@@ -55,12 +55,11 @@ The basis is the runtime API of BriCode: `hello`, `manifest`, `state`, `run`, `p
 `do`, `stop`, `program.*`, `settings.*`. The messages are handled in `lib/play`, which
 also provides the program store (LittleFS, `/programs/<id>.json`).
 
-Implemented are levels 0 and 1, still without the building block `ApiSession` of the
+Implemented are levels 0 to 2, still without the building block `ApiSession` of the
 engine:
 
-- `maxLevel` in the manifest is 2 (E58): recorded picture chains contain numbers for
-  speed and pauses. Levels 0 and 1 can be chosen. Limits in `hello`: 4096 bytes, 16
-  rules, 256 steps, depth 4, no variables.
+- `maxLevel` in the manifest is 2, and levels 0 to 2 can be chosen (E64). Limits in
+  `hello`: 4096 bytes, 16 rules, 256 steps, depth 4, no variables.
 - `do` knows `motor.run`, `motor.stop`, `light.set`, `rgb.set`, `stop.all`. During an
   update, a self-test and switching off with an empty battery (E37) it answers `busy`;
   `stop` always works.
@@ -72,7 +71,7 @@ engine:
   stop on the display or the green button of the remote control, with an update and a
   self-test, and when what the trains can do changes (motor, light, top speed, speeds).
   If a train is merely not reachable, it keeps running.
-- `settings` contains `level` (0 or 1), `lang` and `devices` with `speeds` per train
+- `settings` contains `level` (0 to 2), `lang` and `devices` with `speeds` per train
   (`slow`, `medium`, `fast`, 1 to 100 each, default 30/60/90). Everything is stored, the
   speeds with the remembered train. A new `manifest` follows, and a running program
   ends. Other settings give `bad-field`, also `max`: the top speed is changed by
@@ -86,12 +85,24 @@ engine:
   actions `board`, `alight`, `load`, `unload` and the event `tapped`. In a program the
   action ends with the event (`until`), and driving trains stand still for that long
   (E45). With `do` the picture appears for trying out, 8 s at most, and no train halts.
+  A rule can only begin with `tapped` from level 3 on, because the display can only be
+  tapped while it shows a picture (E64).
+- If there is a train, the manifest names every remembered remote control as `remote1`,
+  `remote2`, … with the capability `buttons`: `a-plus`, `a-stop`, `a-minus`, `b-plus`,
+  `b-stop`, `b-minus`. The green button is missing, it is the emergency stop. Every press
+  is reported as `state` with `key: "button"` and the name as `value`, also without a
+  program.
+- While a program runs that waits for a plus or minus button anywhere (`when` or
+  `wait.until`), this button does not change the speed. The red buttons always stop,
+  and start their rule in addition (E64). Forgetting or pairing a remote control ends a
+  running program; one that is merely not reachable does not.
 - If the board has LEDs and there is a train, the manifest names them as `leds1` with
   `rgb` and the own actions `blink`, `pulse`, `chase` (each with `args.color`) and
   `rainbow` (without `args`). All have `changes: "rgb"`, `hold` 1 s, for `pulse` and
   `rainbow` 2 s. During the rainbow `state` names the value `none` for `rgb`. `rgb.set`
   and `blink` without `dev` are then ambiguous (`ambiguous-role`) if the train has a
   colour light as well (E60).
+- Messages from the device are at most 5248 bytes long; the longest is the manifest.
 - Messages to the device are at most 4224 bytes long. Above 256 bytes it accepts only
   one at a time, from all tablets together. What does not fit is not discarded silently:
   the device closes the connection and halts everything, also a running program, because

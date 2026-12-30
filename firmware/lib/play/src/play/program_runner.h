@@ -11,6 +11,7 @@
 #include "devices/device_registry.h"
 #include "engine/engine.h"
 #include "pairing/pairings.h"
+#include "play/trains.h"
 #include "storage/program_store.h"
 
 namespace lpu {
@@ -18,6 +19,9 @@ namespace lpu {
 class ProgramRunner : public ProgramControl, private bricode::Host {
  public:
   static constexpr size_t kMaxProgram = 4096;  // bytes of JSON
+  // Four trains, four remote controls, display and lamps take 4.6 kB (test_play).
+  static constexpr size_t kMaxManifest = 5120;
+  static constexpr uint8_t kNesting = 16;  // of a message with a program: enough for kMaxDepth
 
   // Switches the devices for a program.
   class Target {
@@ -47,6 +51,13 @@ class ProgramRunner : public ProgramControl, private bricode::Host {
     engine_.notify({bricode::Event::Type::Custom, role, event, 0});
   }
 
+  // The same for a button of a remote control.
+  void reportButton(const char* role, const RemoteButton& button) {
+    engine_.notify({bricode::Event::Type::Button, role, button.name, 0});
+  }
+  // Whether the running program waits for this button anywhere.
+  bool usesButton(const char* role, const RemoteButton& button) const;
+
   bool running() const { return engine_.runState().running(); }
   // Of the program that was started last, empty if that one is not stored.
   const char* id() const { return id_; }
@@ -65,9 +76,9 @@ class ProgramRunner : public ProgramControl, private bricode::Host {
   bool programRunning() const override { return running(); }
 
  private:
-  // Bytes for manifest and program: 256 steps take 2.4 kB, four trains, display and lamps less
-  // than 2 kB.
-  static constexpr size_t kMemory = 4608;
+  // Bytes for manifest and program, as large as they can get in kMaxManifest and kMaxProgram. Host
+  // tests need more than an ESP32, whose pointers are shorter.
+  static constexpr size_t kMemory = 5632;
 
   // Never runs anything.
   class NoHost : public bricode::Host {
@@ -82,6 +93,8 @@ class ProgramRunner : public ProgramControl, private bricode::Host {
     wasRunning_ = state.running();
   }
 
+  void collectButtons(JsonVariantConst node);
+
   DeviceRegistry& registry_;
   Pairings& pairings_;
   Target& target_;
@@ -90,12 +103,15 @@ class ProgramRunner : public ProgramControl, private bricode::Host {
   bool changed_ = false;
   bool wasRunning_ = false;
   char id_[ProgramId::kSize] = "";
+  // Of the program that was started last: one bit per RemoteKey for each paired device. When a
+  // device is added or removed, the program ends.
+  uint8_t buttons_[DeviceConfig::kMaxDevices] = {};
   alignas(max_align_t) uint8_t memory_[kMemory] = {};
   alignas(max_align_t) uint8_t checkMemory_[kMemory] = {};
   NoHost noHost_;
   bricode::Engine engine_{*this, memory_, sizeof(memory_)};
   bricode::Engine checker_{noHost_, checkMemory_, sizeof(checkMemory_)};
-  char manifest_[4096] = "";
+  char manifest_[kMaxManifest] = "";
 };
 
 void writePath(JsonArray out, const bricode::StepPath& path);

@@ -1,8 +1,8 @@
 // Lets remote controls operate motors and lights without a program: plus and minus change the
 // speed or brightness in steps, the red button stops, the green one is the emergency stop.
 //
-// Only knows devices and their capabilities. Rules with the trigger "button" can do the same
-// (docs/program-format.md); once the engine runs them, this library can be removed.
+// Only knows devices and their capabilities. While a program waits for a button, that button is
+// left to the program (KeyClaims).
 #pragma once
 
 #include <cstddef>
@@ -26,6 +26,13 @@ struct RemoteAssignment {
   Color color = Color::Blue;
 };
 
+// Somebody else who waits for buttons. Asked at every press.
+class KeyClaims {
+ public:
+  virtual ~KeyClaims() = default;
+  virtual bool claims(const char* remote, RemoteKey key) const = 0;
+};
+
 // The next multiple of `step` above or below `value`, within the limits.
 int nextStep(int value, int step, bool up, int low, int high);
 
@@ -42,6 +49,11 @@ class RemoteBridge : private DeviceListener {
   void setAssignments(const RemoteAssignment* assignments, size_t count);
   const RemoteAssignment* assignmentOf(const char* remote) const;
 
+  // Claimed plus and minus buttons do nothing here. The red and green ones always stop as well:
+  // nobody who wants to stop a train should have to know what a program does (docs/decisions.md
+  // E64).
+  void setClaims(const KeyClaims& claims) { claims_ = &claims; }
+
   // Off while something else uses the buttons. The colors are set again when it is switched on.
   void setEnabled(bool enabled);
   bool enabled() const { return enabled_; }
@@ -56,6 +68,7 @@ class RemoteBridge : private DeviceListener {
 
   DeviceRegistry& registry_;
   Engine& engine_;
+  const KeyClaims* claims_ = nullptr;
   RemoteAssignment assignments_[kMaxRemotes];
   // Number of the command that a side has given last (MotorCapability::commandCount()), 0 if its
   // motor stands still: a motor that somebody else drives is left alone.

@@ -87,7 +87,7 @@ net ─┼─► engine ─► devices ◄─ lego ─► (BriSignal)
      └─► storage
 ui ─► pairing ─► bridge ─► engine, devices
          └─────► storage, devices
-play ─► pairing, engine, devices, storage, (BriCode), (ArduinoJson)
+play ─► pairing, bridge, engine, devices, storage, (BriCode), (ArduinoJson)
 setup ─► pairing, engine, devices, storage, (ArduinoJson)
 ```
 
@@ -96,7 +96,8 @@ setup ─► pairing, engine, devices, storage, (ArduinoJson)
   violation breaks the host tests.
 - `core` may be used by all modules, `selftest` by `ui`, `lego`, `bridge_test` and `src`.
 - `bridge` and `pairing` do not know LEGO, only devices and capabilities. `bridge_test`
-  may also use `lego/lego_self_test.h` and goes away together with `bridge` (E31).
+  may also use `lego/lego_self_test.h`. `bridge` asks through its interface
+  `KeyClaims` whether a program needs a button; `play` answers (E64).
 - `sound` knows only `core`, `devices`, `storage` and the scenes from `engine/scene.h`.
   The output through M5Unified is in `src/hal`.
 - `leds` knows only `core` and `devices`. The output is in `src/hal`.
