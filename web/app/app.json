@@ -1,0 +1,13 @@
+{
+  "name": "BriNode",
+  "short_name": "BriNode",
+  "id": "./",
+  "start_url": "./?app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8f1f5",
+  "theme_color": "#cfdfe6",
+  "icons": [
+    { "src": "app-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

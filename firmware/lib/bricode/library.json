@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/schema/library.json",
+  "name": "BriCode",
+  "version": "0.1.0",
+  "description": "Visual, block-based programming for kids: runs programs that children build from picture tiles on a tablet. No hardware dependency.",
+  "keywords": ["education", "children", "kids", "visual programming", "block-based", "blocks", "scratch", "robotics", "interpreter"],
+  "repository": { "type": "git", "url": "https://github.com/britronic-builds/bricode.git" },
+  "license": "GPL-3.0-only",
+  "frameworks": "*",
+  "platforms": "*",
+  "headers": "BriCode.h",
+  "dependencies": [{ "owner": "bblanchon", "name": "ArduinoJson", "version": "^7.4.3" }],
+  "export": { "exclude": [".github", "docs", "test", "tools", "web"] }
+}

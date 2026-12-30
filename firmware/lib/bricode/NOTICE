@@ -1,0 +1,19 @@
+BriCode
+Copyright (c) 2026 BriTronic
+
+This program is free software: you can redistribute it and/or modify it under the terms
+of version 3 of the GNU General Public License as published by the Free Software
+Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. The full text is in the file LICENSE.
+
+Additional permission under section 7 of the GNU GPL version 3
+--------------------------------------------------------------
+
+If you modify this program, or any covered work, by linking or combining it with the
+libraries that Espressif Systems provides in binary form for its chips as part of ESP-IDF
+or the Arduino core for the ESP32 (among them the Wi-Fi, Bluetooth and radio libraries),
+or with a modified version of those libraries, the licensors of this program grant you
+additional permission to convey the resulting work. The Corresponding Source for a
+non-source form of such a combination does not have to include the source code of those
+libraries.

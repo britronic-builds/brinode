@@ -1,0 +1,86 @@
+name: Firmware
+
+# Only started by hand while the repository is private. Add push to main and pull_request
+# when it is published.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: firmware
+
+env:
+  # Build the commit of the branch, not GitHub's temporary merge commit: its hash is
+  # embedded in the firmware and must exist in the repository.
+  SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  test:
+    name: Host tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_REF }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: firmware/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Formatting
+        run: git ls-files '*.h' '*.cpp' | xargs clang-format --dry-run -Werror
+      - name: Tests of the scripts
+        run: python -m unittest discover scripts
+      # Also proves that engine/ and devices/ need neither Arduino nor M5 nor LVGL.
+      - name: Hardware-independent libraries
+        run: pio test -e native
+      - name: Screens
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          LPU_SCREENSHOT_DIR="$RUNNER_TEMP/screens" pio test -e native-ui
+
+  build:
+    name: Build ${{ matrix.board }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [core2, cores3, core-basic]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_REF }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: firmware/requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.board }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install -r requirements.txt
+      - run: pio run -e ${{ matrix.board }}
+      - run: pio run -e ${{ matrix.board }} -t buildfs
+      - name: Collect the images
+        run: |
+          mkdir "$RUNNER_TEMP/images"
+          cd ".pio/build/${{ matrix.board }}"
+          cp firmware.bin "$RUNNER_TEMP/images/firmware-${{ matrix.board }}.bin"
+          cp littlefs.bin "$RUNNER_TEMP/images/littlefs-${{ matrix.board }}.bin"
+          cp firmware.elf bootloader.bin partitions.bin "$RUNNER_TEMP/images"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ matrix.board }}
+          path: ${{ runner.temp }}/images
+          if-no-files-found: error
