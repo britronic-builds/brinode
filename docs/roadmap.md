@@ -14,7 +14,7 @@ delivered is described by the code, [STATUS.md](STATUS.md) and
 | **M2** | Programs on the device (BriCode engine), trying out on the tablet | An example program loaded from the tablet keeps running without the tablet |
 | **M3** | Children's editor from BriCode on the device, level 1, later 2 and 3 | A child builds a picture chain itself and starts it on the real train |
 | **M4** | M5 modules (servo, stepper, light, sensors) | Switch/barrier set by a program |
-| **M4b** | Several M5Stacks, one main device | A picture chain drives the train and switches the light on the second M5Stack |
+| **M4b** | Several M5Stacks, one main device | A picture chain drives the train and switches the light on the second M5Stack; then several trains with an M5Stack each |
 | **M5** | Publication | Library in the Arduino Library Manager |
 
 ## Work packages
@@ -49,21 +49,18 @@ are listed here.
 | WP-42 | A | RGB light and stationary sensors | WP-40 | open |
 | WP-43 | A | If needed: a small ESP32 without a display as a satellite (own build environment without `ui`) | WP-42, WP-45 | open |
 | WP-44 | A | Saving power for operation in the train (display off, battery display, low voltage, auto power off) | WP-13 | done |
-| [WP-45](workpackages/WP-45-fw-satellite-link.md) | A | Connection to further M5Stacks: light, sound and display at the station ([satellites.md](satellites.md)) | WP-25, WP-27, WP-29, WP-44 | written out, needs a second M5Stack |
+| [WP-45](workpackages/WP-45-fw-satellite-link.md) | A | Connection to further M5Stacks: light, sound and display at another place ([satellites.md](satellites.md)) | WP-25, WP-27, WP-29, WP-44 | written out, needs a second M5Stack |
 | [WP-46](workpackages/WP-46-satellite-setup.md) | A | Set up further M5Stacks on the tablet | WP-28, WP-45 | written out, needs a second M5Stack |
-| WP-47 | A | Trains at the satellite: the M5Stack in the train passes hub, motor and speaker on to a stationary main device | WP-46 | open |
-| WP-48 | A | [Base X](base-x.md): driver for 4 EV3 motors with encoders and 2 servos | WP-25 | open, needs Base X and EV3 motors |
-| WP-49 | A | Vehicle on the Base X: driving and turning as tiles, without a LEGO hub | WP-48 | open, needs Base X and EV3 motors |
+| [WP-47](workpackages/WP-47-trains-at-satellites.md) | A | Trains at satellites: several trains with an M5Stack each, main device at the station or elsewhere | WP-45, WP-46 | written out |
+| WP-48, WP-49 | A | [Base X](base-x.md): driver and vehicle | – | dropped (E67) |
 | WP-51 | A | Web installer on the project's web site: choose the serial port in the browser, like WLED does it. ESP Web Tools with the files of a release (E63) | – | prepared, not tried on a device |
 | WP-50 | L+A | Publication: documentation, examples, registry, release procedure | everything | open |
 
 ## Order
 
 ```
-Several M5Stacks:     WP-45, then WP-46
+Several M5Stacks:     WP-45, WP-46, WP-47     in this order
                       WP-40, WP-42            barrier, lamps, sensors; also possible before WP-45
-                      WP-47                   only with several trains or a stationary main device
-Base X:               WP-48, then WP-49       as soon as Base X and EV3 motors are there, independent of WP-45
 Rest of WP-21..23:    with KB-03 (ApiSession) and the further levels of the editor
 Publication:          WP-50; WP-51 is prepared
 ```

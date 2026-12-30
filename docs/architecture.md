@@ -179,7 +179,8 @@ time, plus short searches for lost and remembered devices (5 s, then pauses of 0
 
 A main device runs programs, satellites provide their devices over Wi-Fi. In the device
 registry of the main device they appear like devices of its own. Concept, protocol and
-behaviour in case of faults: [satellites.md](satellites.md) (E51 to E56, WP-45 to WP-47).
+behaviour in case of faults: [satellites.md](satellites.md) (E51 to E54, E56, E64 to E66,
+WP-45 to WP-47). Every device can be main device or satellite with the same firmware.
 
 ## Safety in operation
 

@@ -20,8 +20,8 @@ commit.
 | Minimum times (E48), recording (E58), driving by hand from the programs (E61) | done, used on hardware | During playback the train drives a little further than by hand, cause open |
 | Saving power (WP-44) | done, confirmed on hardware in part | Repeat `current-ports` and `wake-touch` without the cable; switching off after 15 min; real run time |
 | Web installer (WP-51) | prepared: workflow *Release files*, page on the web site | Run the workflow; install on a Core2 and a CoreS3 through the browser |
-| Several M5Stacks (WP-45, WP-46) | written out, not started | Needs a second M5Stack |
-| Rest of WP-21 to WP-23, modules (WP-40 to WP-43), Base X (WP-48, WP-49) | not started | |
+| Several M5Stacks (WP-45 to WP-47) | written out, not started | Needs a second M5Stack |
+| Rest of WP-21 to WP-23, modules (WP-40 to WP-43) | not started | |
 
 "Confirmed on hardware" always means: on one Core2 for AWS with one train hub (88009)
 with train motor and one remote control (88010). The builds for CoreS3 and Core Basic

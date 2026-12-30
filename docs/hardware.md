@@ -84,7 +84,7 @@ part (`hwcheck-power`):
 | Built-in LED bar (Core2 for AWS) | 10 × SK6812, GPIO 25 | `rgb`, `lightShow` | Implemented. It hangs on the 5 V output, which is only on while something is lit. At most a quarter of the brightness |
 | Unit RGB / NeoPixel strip | GPIO (Port B) | `rgb` | For signals, lighting of houses |
 | Unit ToF / light barrier / Hall | I²C / GPIO | `distanceSensor`, event | Stationary train detection at the track |
-| [Base X](base-x.md) (planned) | STM32F030, I²C `0x22` | 4 × `motor` with encoder, 2 × `servo` | For EV3 motors, not Powered Up. Replaces the bottom, on the Core2 for AWS also LED bar and battery |
+| [Base X](base-x.md) (not pursued, E67) | STM32F030, I²C `0x22` | 4 × `motor` with encoder, 2 × `servo` | For EV3 motors, not Powered Up. Does not fit under a Core2 |
 | Unit 8Servos / 8Angle and similar | I²C | various | As needed |
 
 ### Own colour sensor module (instead of LEGO 88007)
@@ -126,14 +126,16 @@ IDs, not by assumptions about the hub).
 
 ## Ways of setting it up
 
+All variants are equal and use the same firmware. The M5Stack does not have to ride on a train.
+
 | Variant | Description |
 |---|---|
-| **Signal box** | The M5Stack stands beside the layout, connects to hubs and remote controls, and controls stationary actuators (switch servos, signals, barriers). Mains supply. |
+| **Control desk or signal box** | The M5Stack stands beside the layout, connects to hubs and remote controls, and controls stationary actuators (switch servos, signals, barriers). Mains supply. |
 | **In the train** | The Core2 rides in the train. It connects by BLE to the LEGO hub in the same train and to the remote control, and carries sensors (colour sensor unit pointing down at Port A) and light directly. Tablet and update over Wi-Fi. |
 | **In the model** | A smaller ESP32 (for example AtomS3/StampS3) in buildings or narrow vehicles, controls servos/light directly. |
 
-The variants can be combined: one M5Stack is the main device, further ones are satellites
-([satellites.md](satellites.md), planned with WP-45).
+The variants can be combined: one M5Stack is the main device, further ones are satellites,
+for example one at the station and one on each train ([satellites.md](satellites.md), planned with WP-45 to WP-47).
 
 ### Core2 in the train – what to consider
 
