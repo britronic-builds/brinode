@@ -54,10 +54,13 @@ Values that are estimated or chosen, not measured: warning from 3.5 V, switching
 3.3 V, 30 s and 60 s until the display is dark, switching off after 15 min without use
 and after 60 min with a tablet (E57), speeds 30/60/90 (E40).
 
-Not run on a device yet (E68): holding the power button for a second, on battery and with the
-cable. Do train and remote control go off, does the device stay off when the button is held
-longer, and does it stay on when the button is held while switching it on? The log line is
-`BUTTON hubs off after … ms`. Also the same after 15 min without use.
+Switching off together with train and remote control (E68, commit 4257648, 2026-12-31):
+checked by hand on the Core2 and reported as fine. Holding the power button for a second,
+on battery and with the cable, switches all three off; both devices connect again by
+themselves afterwards; the Core2 stays off when the button is held for 4 s and stays on
+when it is held for 2 to 3 s while switching it on. Not checked: the same after 15 min
+without use and with an empty battery. The time in the log line `BUTTON hubs off after … ms`
+has not been read yet.
 
 ## Limits to keep in mind
 
