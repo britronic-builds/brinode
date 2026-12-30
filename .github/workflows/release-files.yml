@@ -63,6 +63,8 @@ jobs:
           }
           collect core2 ESP32 0x1000
           collect cores3 ESP32-S3 0x0
+          python scripts/third_party_licenses.py \
+            "$RUNNER_TEMP/files/third-party-licenses.txt" core2 cores3
           cd "$RUNNER_TEMP/files" && sha256sum -- * | tee SHA256SUMS
       # Without --clobber: files of a release never change once they are published.
       - run: gh release upload "$TAG" "$RUNNER_TEMP"/files/* --repo "$GITHUB_REPOSITORY"
