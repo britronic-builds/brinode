@@ -66,7 +66,7 @@ from network_check import NetworkCheck, stop_running
 from play_check import run_play
 from power_check import run_power, run_runtime
 from remote_check import PassedDriveGroups, run_remote, run_restart
-from serial_link import Check, SerialLink
+from serial_link import IMPROV_REQUEST, Check, SerialLink
 from sound_check import run_sound
 from touch_check import run_battery, run_touch
 
@@ -104,6 +104,9 @@ def run(port, check, out=print, skip_manual=False):
         if not link.wait_for(check.online, WIFI_TIMEOUT_S, b"network\n"):
             check.failures.append("network: device is not in a Wi-Fi network")
             return
+    if not link.wait_for(lambda: check.improv_online, CONNECT_TIMEOUT_S, IMPROV_REQUEST):
+        check.failures.append("improv: no answer for the web installer")
+        return
     if not link.wait_for(lambda: check.password is not None, CONNECT_TIMEOUT_S,
                          b"credentials\n"):
         check.failures.append("network: no credentials received")

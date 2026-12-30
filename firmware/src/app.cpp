@@ -172,6 +172,7 @@ void App::tick(uint32_t nowMs) {
   lego_->update(nowMs);
   enter(LoopStage::Network);
   network_.update(nowMs);
+  improv_.update();
 
   enter(LoopStage::SelfTest);
   hardwareTestOnTick();
@@ -309,9 +310,12 @@ void App::logInfo() {
         version.commit, version.env, hal::boardName(), hal::powerChipName());
 }
 
+void App::writeSerial(const uint8_t* data, size_t size) { Serial.write(data, size); }
+
 void App::readCommands(uint32_t nowMs) {
   while (Serial.available() > 0) {
     const int c = Serial.read();
+    if (c >= 0 && improv_.receive(static_cast<uint8_t>(c))) continue;
     if (c == '\n' || c == '\r') {
       command_[commandLength_] = '\0';
       if (commandLength_ > 0) runCommand(command_, nowMs);

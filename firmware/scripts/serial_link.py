@@ -14,6 +14,9 @@ BATTERY_RUN = re.compile(r"^BATTERY RUN (?:none|minutes=(?P<minutes>\d+) start=(
                          r"end=(?P<end>\S+) reason=(?P<reason>\S+))$")
 CREDENTIALS = re.compile(r"^CREDENTIALS name=(?P<name>\S+) password=(?P<password>\S+)$")
 STEP = re.compile(r"^(?P<status>PASS|FAIL|SKIP) (?P<id>[\w-]+): (?P<detail>.*)$")
+# Improv, see lib/net/src/net/improv.h: the request for the state, and the answer "in a Wi-Fi network"
+IMPROV_REQUEST = b"IMPROV\x01\x03\x02\x02\x00\xe5\n"
+IMPROV_ONLINE = "IMPROV\x01\x01\x01\x04"
 RESULT = re.compile(r"^RESULT (?P<result>PASS|FAIL) ")
 
 
@@ -30,6 +33,7 @@ class Check:
         self.steps = {}  # ID -> (status, detail) of the present run, in order
         self.network = None  # last reported mode, name and ip
         self.password = None
+        self.improv_online = False  # the web installer would get an answer
         self.lego = None  # last reported state of hub, remote control and motor
         self.motors_stopped_ms = None  # by the last update
         self.battery_run = None  # last run on battery, see BATTERY_RUN; {} if there was none
@@ -40,6 +44,9 @@ class Check:
         return self.network is not None and self.network["mode"] == "client"
 
     def feed(self, line):
+        if line.startswith(IMPROV_ONLINE):
+            self.improv_online = True
+            return
         credentials = CREDENTIALS.match(line)
         if credentials:
             self.password = credentials["password"]

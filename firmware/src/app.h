@@ -4,6 +4,8 @@
 // Other tasks (BLE, network) hand their data over through the event queue.
 #pragma once
 
+#include <sdkconfig.h>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -16,6 +18,7 @@
 #include "leds/led_bar.h"
 #include "lego/lego_adapter.h"
 #include "net/esp32/esp_network.h"
+#include "net/improv.h"
 #include "pairing/pairings.h"
 #include "play/play_api.h"
 #include "power/battery_run.h"
@@ -53,6 +56,7 @@ class App : private UpdateListener {
   void reportPauses();
   void stopMotors(const char* reason);
   void logInfo();
+  static void writeSerial(const uint8_t* data, size_t size);
   void readCommands(uint32_t nowMs);
   void runCommand(const char* command, uint32_t nowMs);
   void startSelfTest(const char* arguments, uint32_t nowMs);
@@ -92,6 +96,7 @@ class App : private UpdateListener {
   NvsStore store_;
   LittleFsPrograms programs_;
   EspNetwork network_{store_};
+  ImprovSerial improv_{network_, firmwareVersion().semver, CONFIG_IDF_TARGET, writeSerial};
   bool updating_ = false;
   PowerManager power_;
   BatteryRun batteryRun_{store_};

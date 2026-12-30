@@ -24,7 +24,8 @@ class FakeDevice:
 
     def __init__(self, info="INFO version=0.1.0 commit=0a1b2c3d env=core2 board=\"Core2\"",
                  result="RESULT PASS pass=21 fail=0 skip=0", lost_commands=0,
-                 modes=("client",), earlier=()):
+                 modes=("client",), earlier=(), improv=True):
+        self.improv = improv
         self.info = info
         self.result = result
         self.lost_commands = lost_commands
@@ -41,6 +42,10 @@ class FakeDevice:
         elif data == b"network\n":
             mode = self.modes.pop(0) if len(self.modes) > 1 else self.modes[0]
             self._log("app", f"NETWORK mode={mode} name=train ip=192.168.1.5")
+        elif data == hw_check.IMPROV_REQUEST:
+            if self.improv:
+                self.output.append(b"\n")
+                self.output.append(b"IMPROV\x01\x01\x01\x04\xe4\n")
         elif data == b"credentials\n":
             self.output.append(b"CREDENTIALS name=train password=secret\r\n")
         elif data in (b"selftest\n", b"selftest auto\n"):
@@ -67,6 +72,11 @@ def run(device, out=lambda line: None):
 class HwCheckTest(unittest.TestCase):
     def test_pass(self):
         self.assertTrue(run(FakeDevice()).passed())
+
+    def test_no_answer_for_the_web_installer(self):
+        with unittest.mock.patch.object(hw_check, "CONNECT_TIMEOUT_S", 0.1):
+            check = run(FakeDevice(improv=False))
+        self.assertEqual(["improv: no answer for the web installer"], check.failures)
 
     def test_manual_steps_can_be_skipped(self):
         for skip in (False, True):

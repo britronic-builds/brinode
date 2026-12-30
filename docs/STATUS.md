@@ -19,7 +19,7 @@ commit.
 | Page on the home screen (E47) | done | By hand on Android and iPad: is the address bar gone, are picture and name right? |
 | Minimum times (E48), recording (E58), driving by hand from the programs (E61) | done, used on hardware | During playback the train drives a little further than by hand, cause open |
 | Saving power (WP-44) | done, confirmed on hardware in part | Repeat `current-ports` and `wake-touch` without the cable; switching off after 15 min; real run time |
-| Web installer (WP-51) | prepared: workflow *Release files*, page on the web site | Run the workflow; install on a Core2 and a CoreS3 through the browser |
+| Web installer (WP-51) | built: workflow *Release files*, page on the web site, Wi-Fi over USB | Install on a Core2 and a CoreS3 through the browser, and choose the Wi-Fi there (E64) |
 | Several M5Stacks (WP-45, WP-46) | written out, not started | Needs a second M5Stack |
 | Rest of WP-21 to WP-23, modules (WP-40 to WP-43), Base X (WP-48, WP-49) | not started | |
 

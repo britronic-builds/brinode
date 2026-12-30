@@ -49,7 +49,7 @@ several minutes; run `pio run -e core2` and `pio run -e core2-ota` once
 beforehand. `hwcheck` needs USB:
 
 1. Compares version and commit on the device with your sources and checks the log format.
-2. Waits until the device is in your Wi-Fi network. The first time, choose it on the
+2. Waits until the device is in your Wi-Fi network, then asks for it as the web installer does. The first time, choose it on the
    display: hold the lock for three seconds, then *Optionen* → *WLAN* → *Netz wählen*.
 3. Creates `secrets.ini` with name and update password of the device (see below).
 4. Starts the self-test on the device. The display asks for one look at the picture and
@@ -202,6 +202,10 @@ display shows the progress. The update begins only after the hubs have confirmed
 connected again. An update that stops for 20 seconds or takes longer than five minutes is given up,
 and the device goes on as before.
 
+**Wi-Fi over USB.** The web installer offers to choose the Wi-Fi right after installing. The device
+answers it on the serial port with [Improv](https://www.improv-wifi.com/serial/) (`lib/net/src/net/improv.h`).
+Name and password go from the browser through the cable to the device, not over the internet.
+
 **Without a known network** the device opens its own: name and password are on the
 display, the address is `http://192.168.4.1/diag`. It looks for the known network again
 every minute, as long as nobody is connected.
@@ -283,7 +287,7 @@ everyone in the network, so never log passwords.
 | `lib/leds_test` | Self-test steps for it | `leds`, `selftest` |
 | `lib/setup` | Settings on the tablet: messages `x.brinode.*` | `pairing`, `engine`, `devices`, `storage`, `core`, ArduinoJson |
 | `lib/ui` | Screens and texts | LVGL, `core`, `devices`, `engine`, `pairing`, `selftest`, `storage` |
-| `lib/net` | Settings, Wi-Fi procedure, update supervision, log streams; tested on the host | `core`, `storage`, sockets |
+| `lib/net` | Settings, Wi-Fi procedure, Wi-Fi over USB, update supervision, log streams; tested on the host | `core`, `storage`, sockets |
 | `lib/net/src/net/esp32` | Web server, Wi-Fi driver, updates | additionally the Arduino core |
 | `lib/storage` | Key-value store in the NVS, format of the remembered devices | `nvs.h` |
 | `lib/modules` | Interface only, see the work packages | see `docs/architecture.md` |
