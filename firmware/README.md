@@ -155,6 +155,21 @@ CI builds are attached to each workflow run; write them with
 `esptool.py write_flash 0x1000 bootloader.bin 0x8000 partitions.bin 0x10000 firmware-<board>.bin`
 (CoreS3: bootloader at `0x0`).
 
+## Files of a release
+
+*Actions → Release files → Run workflow* builds the firmware of an existing release for
+Core2 and CoreS3 and attaches the files to it. The build runs on GitHub, without any
+`secrets.ini`. `manifest-<board>.json` names the files and their addresses for
+[ESP Web Tools](https://esphome.github.io/esp-web-tools/), the web installer on
+<https://britronic.com>. To write them by hand (CoreS3: bootloader at `0x0`):
+
+```
+esptool.py write_flash 0x1000 bootloader-core2.bin 0x8000 partitions-core2.bin 0xe000 boot_app0-core2.bin 0x10000 firmware-core2.bin 0xc10000 littlefs-core2.bin
+```
+
+This replaces the programs stored on the device. Wi-Fi access and pairings stay unless the
+flash is erased first.
+
 ## Installing a change
 
 | Way | How | When |

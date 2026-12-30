@@ -53,7 +53,7 @@ are listed here.
 | [WP-46](workpackages/WP-46-satellite-setup.md) | A | Set up further M5Stacks on the tablet | WP-28, WP-45 | written out, needs a second M5Stack |
 | [WP-47](workpackages/WP-47-trains-at-satellites.md) | A | Trains at satellites: several trains with an M5Stack each, main device at the station or elsewhere | WP-45, WP-46 | written out |
 | WP-48, WP-49 | A | [Base X](base-x.md): driver and vehicle | – | dropped (E67) |
-| WP-51 | A | Web installer: install the firmware from the project's web site or from GitHub by choosing the serial port in the browser, like WLED does it. Possible basis: ESP Web Tools over Web Serial. To be settled: where the finished firmware and file system images lie (release files), one image per board, and how a new device gets into the Wi-Fi afterwards (today on the display or through its own access point, E19) | WP-50 | open |
+| WP-51 | A | Web installer on the project's web site: choose the serial port in the browser, like WLED does it. ESP Web Tools with the files of a release (E63) | – | prepared, not tried on a device |
 | WP-50 | L+A | Publication: documentation, examples, registry, release procedure | everything | open |
 
 ## Order
@@ -62,7 +62,7 @@ are listed here.
 Several M5Stacks:     WP-45, WP-46, WP-47     in this order
                       WP-40, WP-42            barrier, lamps, sensors; also possible before WP-45
 Rest of WP-21..23:    with KB-03 (ApiSession) and the further levels of the editor
-Publication:          WP-50, then WP-51       once the repositories have moved
+Publication:          WP-50; WP-51 is prepared
 ```
 
 - The packages in BriCode need no hardware.
