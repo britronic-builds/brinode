@@ -29,6 +29,16 @@ wird nur kompiliert, getestet ist er nicht. Einzelheiten: [docs/STATUS.md](docs/
 | M4 | M5Stack-Module: Servos, Schrittmotoren, Licht, eigene Sensoren |
 | M5 | Veröffentlichung (Arduino Library Manager, Dokumentation, Beispiele) |
 
+## Wo der M5Stack hinkommt
+
+Er muss nicht auf dem Zug mitfahren. Die Firmware ist überall dieselbe:
+
+- **Als Bedienpult oder neben den Gleisen:** Er erreicht die LEGO-Hubs über Bluetooth.
+- **Auf dem Zug:** Ton, Display und Licht fahren mit.
+- **Mehrere zusammen (geplant):** zum Beispiel einer am Bahnhof für Schranken und Lampen und je
+  einer auf drei Zügen. Jedes Gerät kann Hauptgerät oder Satellit sein; verbunden sind sie über
+  WLAN. Einzelheiten: [docs/satellites.md](docs/satellites.md).
+
 ## Repositories
 
 | Repository | Inhalt |
@@ -48,7 +58,7 @@ Warum sie so aufgeteilt sind: [docs/architecture.md](docs/architecture.md#reposi
 | [docs/architecture.md](docs/architecture.md) | Systemarchitektur, Repositories, Schichten |
 | [docs/hardware.md](docs/hardware.md) | M5Stack-Varianten, Module, LEGO-Geräte |
 | [docs/satellites.md](docs/satellites.md) | Mehrere M5Stacks: Hauptgerät und Satelliten (geplant) |
-| [docs/base-x.md](docs/base-x.md) | M5Stack Base X: Fahrzeuge und Antriebe ohne LEGO-Hub (geplant) |
+| [docs/base-x.md](docs/base-x.md) | M5Stack Base X: Erkenntnisse, wird nicht verfolgt |
 | [docs/kids-ui.md](docs/kids-ui.md) | Programmieren für Kinder: was dieses Repository beiträgt (das Konzept steht in BriCode) |
 | [docs/program-format.md](docs/program-format.md) | Bezug auf Geräte und Abbildung der Fähigkeiten (das Programmformat steht in BriCode) |
 | [docs/device-api.md](docs/device-api.md) | Schnittstelle zwischen Weboberfläche und Gerät |

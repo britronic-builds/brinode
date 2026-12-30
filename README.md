@@ -26,6 +26,16 @@ tested. Details: [docs/STATUS.md](docs/STATUS.md). Building and flashing:
 | M4 | M5Stack modules: servos, stepper motors, light, own sensors |
 | M5 | Publication (Arduino Library Manager, documentation, examples) |
 
+## Where the M5Stack goes
+
+It does not have to ride on the train. The firmware is the same everywhere:
+
+- **As a control desk or beside the track:** it reaches the LEGO hubs over Bluetooth.
+- **On the train:** sound, display and light ride along.
+- **Several together (planned):** for example one at the station for gates and lamps and one on
+  each of three trains. Every device can be the main device or a satellite; they talk over
+  Wi-Fi. Details: [docs/satellites.md](docs/satellites.md).
+
 ## Repositories
 
 | Repository | Content |
@@ -45,7 +55,7 @@ Why they are split this way: [docs/architecture.md](docs/architecture.md#reposit
 | [docs/architecture.md](docs/architecture.md) | System architecture, repositories, layers |
 | [docs/hardware.md](docs/hardware.md) | M5Stack variants, modules, LEGO devices |
 | [docs/satellites.md](docs/satellites.md) | Several M5Stacks: main device and satellites (planned) |
-| [docs/base-x.md](docs/base-x.md) | M5Stack Base X: vehicles and drives without a LEGO hub (planned) |
+| [docs/base-x.md](docs/base-x.md) | M5Stack Base X: findings, not pursued |
 | [docs/kids-ui.md](docs/kids-ui.md) | Programming for children: what this repository contributes (the concept is in BriCode) |
 | [docs/program-format.md](docs/program-format.md) | Reference to devices and mapping of the capabilities (the program format is in BriCode) |
 | [docs/device-api.md](docs/device-api.md) | Interface between web interface and device |

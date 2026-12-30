@@ -15,9 +15,9 @@ afterwards.
 
 1. Own messages in `lib/setup`, specified in `device-api.md` in the same commit: search, pair, rename and remove
    satellites; name, picture and "visible for children" per device; positions of a servo with trying out, as soon
-   as there is one (WP-40, WP-48).
+   as there is one (WP-40).
 2. Page "More M5Stacks" in the parents' area, next to the one for trains and remote controls, loaded only when opened.
-   It shows link, signal strength, battery and "update needed".
+   It lists up to 4 satellites and shows link, signal strength, battery and "update needed".
 3. First pairing in at most three steps: bring the new device into the Wi-Fi (at its display, as today), choose
    "satellite" there, connect on the tablet and tap "Yes" at the device.
 4. When pairing, hand over name and password of the main device's access point as second network.
