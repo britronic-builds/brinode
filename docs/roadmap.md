@@ -55,7 +55,7 @@ are listed here.
 | WP-47 | A | Trains at the satellite: the M5Stack in the train passes hub, motor and speaker on to a stationary main device | WP-46 | open |
 | WP-48 | A | [Base X](base-x.md): driver for 4 EV3 motors with encoders and 2 servos | WP-25 | open, needs Base X and EV3 motors |
 | WP-49 | A | Vehicle on the Base X: driving and turning as tiles, without a LEGO hub | WP-48 | open, needs Base X and EV3 motors |
-| WP-51 | A | Web installer: install the firmware from the project's web site or from GitHub by choosing the serial port in the browser, like WLED does it. Possible basis: ESP Web Tools over Web Serial. To be settled: where the finished firmware and file system images lie (release files), one image per board, and how a new device gets into the Wi-Fi afterwards (today on the display or through its own access point, E19) | WP-50 | open |
+| WP-51 | A | Web installer on the project's web site: choose the serial port in the browser, like WLED does it. ESP Web Tools with the files of a release (E63) | – | prepared, not tried on a device |
 | WP-50 | L+A | Publication: documentation, examples, registry, release procedure | everything | open |
 
 ## Order
@@ -66,7 +66,7 @@ Several M5Stacks:     WP-45, then WP-46
                       WP-47                   only with several trains or a stationary main device
 Base X:               WP-48, then WP-49       as soon as Base X and EV3 motors are there, independent of WP-45
 Rest of WP-21..23:    with KB-03 (ApiSession) and the further levels of the editor
-Publication:          WP-50, then WP-51       once the repositories have moved
+Publication:          WP-50; WP-51 is prepared
 ```
 
 - The packages in BriCode need no hardware.
