@@ -26,3 +26,5 @@ Third-party material
 - Loaded at build time and part of the firmware image, each under its own license:
   Arduino core for the ESP32 (LGPL-2.1), ESPAsyncWebServer and AsyncTCP (LGPL-3.0),
   NimBLE-Arduino (Apache-2.0), M5Unified, M5GFX, LVGL and ArduinoJson (MIT).
+  Their copyright notices and license texts accompany the images of a release as
+  third-party-licenses.txt (firmware/scripts/third_party_licenses.py).

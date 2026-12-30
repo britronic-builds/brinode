@@ -161,7 +161,8 @@ CI builds are attached to each workflow run; write them with
 Core2 and CoreS3 and attaches the files to it. The build runs on GitHub, without any
 `secrets.ini`. `manifest-<board>.json` names the files and their addresses for
 [ESP Web Tools](https://esphome.github.io/esp-web-tools/), the web installer on
-<https://britronic.com>. To write them by hand (CoreS3: bootloader at `0x0`):
+<https://britronic.com>. `third-party-licenses.txt` holds the licenses of everything
+linked into the images and has to accompany them wherever they are offered. To write them by hand (CoreS3: bootloader at `0x0`):
 
 ```
 esptool.py write_flash 0x1000 bootloader-core2.bin 0x8000 partitions-core2.bin 0xe000 boot_app0-core2.bin 0x10000 firmware-core2.bin 0xc10000 littlefs-core2.bin
