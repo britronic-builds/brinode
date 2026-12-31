@@ -242,6 +242,11 @@ shine in the same color.
 the green button stops everything, and forgetting the device. If the remote control disappears, the
 motors it has set stop.
 
+If the device goes off without warning, hub and remote control connect to each other and cannot be found
+any more. Switch both off, switch the train on, wait until it is connected, then the remote control. To
+avoid that, hold the power button for a second: the device then switches both off before itself. To drive
+with the remote control alone, switch both on again while the device is off.
+
 ## On battery
 
 Without a touch the display gets dim after 30 seconds and turns off after a minute; train and remote

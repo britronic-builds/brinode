@@ -12,7 +12,7 @@ commit.
 | Firmware skeleton, Wi-Fi, update, log, diagnostics (WP-10, WP-11) | done, confirmed on hardware | – |
 | Pairing and testing on the display, remote control drives the train (WP-12, WP-13) | done, confirmed on hardware | Colour sensor 88007 and LED light 88005 only in host tests, no such devices at hand |
 | Touch (WP-14) | done, confirmed on hardware | – |
-| Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off |
+| Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off; whether the lines at the speed slider are gone on a Fire tablet (BriCode K70) |
 | Picture chain, level 1, programs on the display (WP-25, WP-33) | done, confirmed on hardware | – |
 | When-then, level 2, with the buttons of the remote control (WP-30) | done, confirmed on hardware | – |
 | Train sounds (WP-27), pictures to tap (WP-29), built-in LEDs (WP-26) | done, confirmed on hardware | Power consumption of the LEDs |
@@ -53,6 +53,12 @@ with a dark display, "boarding" with a dark display.
 Values that are estimated or chosen, not measured: warning from 3.5 V, switching off from
 3.3 V, 30 s and 60 s until the display is dark, switching off after 15 min without use
 and after 60 min with a tablet (E57), speeds 30/60/90 (E40).
+
+Switching off together with train and remote control (E68, commit 4257648, 2026-12-31):
+tried by hand on the Core2 with the power button and reported as fine. The log shows that
+after switching on again the remote control was back after 6.4 s and the hub after 9.9 s,
+without pairing. How long the hubs take to go off is not known, because the log starts anew
+with every start. Not checked: the same after 15 min without use and with an empty battery.
 
 ## Limits to keep in mind
 
@@ -111,6 +117,11 @@ Things that sessions noticed outside their task and that are still open.
   device, a second finger probably does not count.
 - New screens that refresh themselves have to ask `isTouched()` first
   (`ui/touch_input.h`), otherwise a tap gets lost while the list is rebuilt.
+
+- If the device goes off without warning, hub and remote control connect to each other. The
+  protocol connects them by themselves only if their network IDs are equal (LWP 6.3, hub
+  property `0x0C`). Giving the hub another ID could prevent that; whether the devices accept it,
+  and whether both green buttons still pair them, is only known after a trial.
 
 ### Third-party code
 
