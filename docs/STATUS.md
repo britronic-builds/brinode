@@ -12,7 +12,7 @@ commit.
 | Firmware skeleton, Wi-Fi, update, log, diagnostics (WP-10, WP-11) | done, confirmed on hardware | – |
 | Pairing and testing on the display, remote control drives the train (WP-12, WP-13) | done, confirmed on hardware | Colour sensor 88007 and LED light 88005 only in host tests, no such devices at hand |
 | Touch (WP-14) | done, confirmed on hardware | – |
-| Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off |
+| Trying out from the tablet, level 0 (WP-24) | done, confirmed on hardware | A tablet that drops out of the Wi-Fi without signing off; whether the lines at the speed slider are gone on a Fire tablet (BriCode K70) |
 | Picture chain, level 1, programs on the display (WP-25, WP-33) | done, confirmed on hardware | – |
 | When-then, level 2, with the buttons of the remote control (WP-30) | done, confirmed on hardware | – |
 | Train sounds (WP-27), pictures to tap (WP-29), built-in LEDs (WP-26) | done, confirmed on hardware | Power consumption of the LEDs |
