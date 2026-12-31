@@ -27,6 +27,12 @@ class LegoAdapter : public DeviceDiscovery {
   // motor off by itself.
   virtual bool motorsStopped() const = 0;
 
+  // For the moment before this device goes off itself. A hub and a remote control that lose it
+  // connect to each other, after which nobody finds them any more (docs/decisions.md E68). They
+  // are gone once allSwitchedOff() is true.
+  virtual void switchOffAll() = 0;
+  virtual bool allSwitchedOff() const = 0;
+
   // --- For the self-test ------------------------------------------------------------------
 
   // Current that all motors of the hub draw together, in mA; -1 if unknown.

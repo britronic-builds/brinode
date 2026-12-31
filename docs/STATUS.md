@@ -54,6 +54,12 @@ Values that are estimated or chosen, not measured: warning from 3.5 V, switching
 3.3 V, 30 s and 60 s until the display is dark, switching off after 15 min without use
 and after 60 min with a tablet (E57), speeds 30/60/90 (E40).
 
+Switching off together with train and remote control (E68, commit 4257648, 2026-12-31):
+tried by hand on the Core2 with the power button and reported as fine. The log shows that
+after switching on again the remote control was back after 6.4 s and the hub after 9.9 s,
+without pairing. How long the hubs take to go off is not known, because the log starts anew
+with every start. Not checked: the same after 15 min without use and with an empty battery.
+
 ## Limits to keep in mind
 
 - **Instruction RAM (IRAM).** With Wi-Fi, Bluetooth and PSRAM only 2116 bytes are free on
@@ -111,6 +117,11 @@ Things that sessions noticed outside their task and that are still open.
   device, a second finger probably does not count.
 - New screens that refresh themselves have to ask `isTouched()` first
   (`ui/touch_input.h`), otherwise a tap gets lost while the list is rebuilt.
+
+- If the device goes off without warning, hub and remote control connect to each other. The
+  protocol connects them by themselves only if their network IDs are equal (LWP 6.3, hub
+  property `0x0C`). Giving the hub another ID could prevent that; whether the devices accept it,
+  and whether both green buttons still pair them, is only known after a trial.
 
 ### Third-party code
 

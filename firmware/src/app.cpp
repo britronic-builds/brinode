@@ -24,6 +24,10 @@ namespace {
 constexpr char kTag[] = "app";
 // The updater waits up to 3 s for the app loop, see kAppLoopTimeoutMs in updater.cpp.
 constexpr uint32_t kStopTimeoutMs = 1500;
+// Hubs answer at once; one that is out of reach must not keep the device on.
+constexpr uint32_t kHubsOffTimeoutMs = 2000;
+// Whoever switches the device on may hold the button for longer than necessary.
+constexpr uint32_t kIgnoreButtonMs = 2000;
 }  // namespace
 
 void App::begin() {
@@ -92,6 +96,7 @@ void App::begin() {
   nextBatteryMs_ = now + kBatteryIntervalMs;
   ticker_.begin(now);
   power_.onActivity(now);
+  startedMs_ = now;
   started_ = true;
   logBatteryRun();
   LOG_I(kTag, "ready");
@@ -108,6 +113,10 @@ void App::loop() {
   loopMonitor_.beginPass(micros());
   loopMonitor_.enter(LoopStage::Board, micros());
   hal::updateBoard();
+  // An update must not be cut off.
+  if (hal::powerButtonHeld() && !updating_ && millis() - startedMs_ >= kIgnoreButtonMs) {
+    switchOff("BUTTON");
+  }
   loopMonitor_.enter(LoopStage::Events, micros());
   readCommands(millis());
   reportPauses();
@@ -244,18 +253,15 @@ void App::updatePower(uint32_t nowMs) {
     updateBattery(nowMs);  // the cable may have come in the last moment
     if (!power_.onBattery()) return;
     LOG_I(kTag, "BATTERY unused, switching off");
-    stopMotors("UNUSED");
-    pairings_->update();
     batteryRun_.finishUnused(nowMs);
-    return hal::powerOff();
+    return switchOff("UNUSED");
   }
   if (static_cast<int32_t>(nowMs - lastCallEndMs_) < 0) return;
   updateBattery(nowMs);  // the cable may have come in the last moment
   if (power_.battery() != BatteryState::Empty) return endLastCall();
-  pairings_->update();
   batteryRun_.finishEmpty(nowMs);
   LOG_W(kTag, "BATTERY empty, switching off");
-  hal::powerOff();
+  switchOff("BATTERY");
 }
 
 // A train that is switched off or out of reach does not count: a program would wait for it forever.
@@ -400,6 +406,21 @@ void App::beginLeds() {
   LedStrip* strip = hal::ledStrip();
   LedBar* leds = strip ? createLarge<LedBar>(registry_, *strip) : nullptr;
   if (leds && leds->begin()) leds_ = leds;
+}
+
+// Does not return. Takes the hubs and remote controls along, see LegoAdapter::switchOffAll().
+void App::switchOff(const char* reason) {
+  stopMotors(reason);
+  pairings_->update();
+  lego_->switchOffAll();
+  const uint32_t startMs = millis();
+  while (!lego_->allSwitchedOff() && millis() - startMs < kHubsOffTimeoutMs) {
+    lego_->update(millis());
+    vTaskDelay(1);
+  }
+  LOG_I(kTag, "%s hubs %s after %u ms", reason, lego_->allSwitchedOff() ? "off" : "still on",
+        static_cast<unsigned>(millis() - startMs));
+  hal::powerOff();
 }
 
 // Read by scripts/remote_check.py, together with "ready" from begin(); keep both in step.

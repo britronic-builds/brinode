@@ -65,6 +65,7 @@ class App : private UpdateListener {
   void beginSpeaker();
   void beginLeds();
   void restart();
+  void switchOff(const char* reason);
   void logNetwork();
   void logLego();
   void printCredentials();
@@ -105,6 +106,7 @@ class App : private UpdateListener {
   uint32_t nextBatteryLogMs_ = 0;
   bool lastCall_ = false;
   uint32_t lastCallEndMs_ = 0;
+  uint32_t startedMs_ = 0;
   uint32_t useCount_ = 0;  // commands and messages so far
   char command_[96] = "";
   size_t commandLength_ = 0;
